@@ -40,14 +40,18 @@
     font-weight: 300;
   }
 
+  ::selection {
+    background: #5B1F26;
+    color: #FAF7F2;
+  }
+
   :focus-visible {
     outline: 2px solid #5B1F26;
     outline-offset: 3px;
   }
 
-  /* Critical: never apply letter-spacing to Arabic script or cursive ligatures break */
+  /* Apply zero tracking ONLY to local Arabic calligraphy runs, never <html lang="ar"> */
   [dir="rtl"],
-  [lang="ar"],
   .arabic-script {
     letter-spacing: 0 !important;
     word-spacing: normal;

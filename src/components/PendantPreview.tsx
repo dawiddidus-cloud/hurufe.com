@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CHAINS, FINISHES, SCRIPTS, type ChainId, type FinishId, type Locale, type ScriptId } from "../config/brand";
 
 interface PendantPreviewProps {
@@ -7,8 +7,139 @@ interface PendantPreviewProps {
   finishId: FinishId;
   chainId: ChainId;
   locale?: Locale;
-  viewMode?: "tray" | "neckline";
   compact?: boolean;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface ChainLink {
+  x: number;
+  y: number;
+  angleDeg: number;
+  flat: boolean;
+}
+
+interface AnchorLayout {
+  scale: number;
+  leftX: number;
+  leftY: number;
+  rightX: number;
+  rightY: number;
+  estWidthMm: number;
+}
+
+function sampleQuadraticCurve(p0: Point, p1: Point, p2: Point, count: number): ChainLink[] {
+  const links: ChainLink[] = [];
+  for (let i = 1; i < count; i++) {
+    const t = i / count;
+    const mt = 1 - t;
+    const x = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
+    const y = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+    const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+    const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+    const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    links.push({ x, y, angleDeg, flat: i % 2 === 0 });
+  }
+  return links;
+}
+
+/**
+ * Finds the exact leftmost and rightmost pixels of the rendered Arabic calligraphy
+ * in the upper-middle pendant zone so chain jump rings attach flush to real terminals.
+ */
+function measureCalligraphyTerminals(
+  text: string,
+  fontFamily: string,
+  baseFontSize: number,
+  baselineY: number,
+  maxAllowedWidth: number
+): AnchorLayout | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 500;
+  canvas.height = 400;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, 500, 400);
+  ctx.font = `700 ${baseFontSize}px ${fontFamily}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.direction = "rtl";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(text, 250, baselineY);
+
+  const img = ctx.getImageData(0, 0, 500, 400);
+  const { data, width, height } = img;
+
+  let minX = width;
+  let maxX = 0;
+  let minY = height;
+  let maxY = 0;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] > 60) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX <= minX || maxY <= minY) return null;
+
+  const rawWidth = maxX - minX;
+  const scale = rawWidth > maxAllowedWidth ? maxAllowedWidth / rawWidth : 1;
+
+  // Scan the upper-mid horizontal band where jewelry bails naturally solder to letter stems
+  const bandTop = Math.max(0, Math.round(minY + (maxY - minY) * 0.24));
+  const bandBottom = Math.min(height - 1, Math.round(minY + (maxY - minY) * 0.62));
+
+  let leftEdgeX = width;
+  let leftEdgeY = (bandTop + bandBottom) / 2;
+  let rightEdgeX = 0;
+  let rightEdgeY = (bandTop + bandBottom) / 2;
+
+  for (let y = bandTop; y <= bandBottom; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      if (data[(y * width + x) * 4 + 3] > 80) {
+        if (x < leftEdgeX) {
+          leftEdgeX = x;
+          leftEdgeY = y;
+        }
+        if (x > rightEdgeX) {
+          rightEdgeX = x;
+          rightEdgeY = y;
+        }
+      }
+    }
+  }
+
+  if (rightEdgeX <= leftEdgeX) {
+    leftEdgeX = minX;
+    rightEdgeX = maxX;
+  }
+
+  // Transform canvas coordinates by the exact SVG scale centered at (250, baselineY)
+  const mapX = (px: number) => 250 + (px - 250) * scale;
+  const mapY = (py: number) => baselineY + (py - baselineY) * scale;
+
+  const scaledWidth = rawWidth * scale;
+  const estWidthMm = Math.max(14, Math.min(44, Math.round(scaledWidth * 0.145)));
+
+  return {
+    scale,
+    leftX: Math.max(96, mapX(leftEdgeX)),
+    leftY: mapY(leftEdgeY),
+    rightX: Math.min(404, mapX(rightEdgeX)),
+    rightY: mapY(rightEdgeY),
+    estWidthMm,
+  };
 }
 
 export const PendantPreview: React.FC<PendantPreviewProps> = ({
@@ -17,301 +148,248 @@ export const PendantPreview: React.FC<PendantPreviewProps> = ({
   finishId,
   chainId,
   locale = "en",
-  viewMode = "tray",
   compact = false,
 }) => {
   const uid = useId().replace(/:/g, "");
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const textRef = useRef<SVGTextElement>(null);
 
   const finish = FINISHES.find((f) => f.id === finishId) ?? FINISHES[0];
   const script = SCRIPTS.find((s) => s.id === scriptId) ?? SCRIPTS[0];
   const chain = CHAINS.find((c) => c.id === chainId) ?? CHAINS[1];
 
   const displayName = arabicName.trim() || "نور";
-  const charCount = [...displayName].length;
+  const baseFontSize = compact ? 66 : 76;
+  const baselineY = compact ? 236 : 212 + (chain.dropPx - 68) * 0.48;
+  const maxAllowedWidth = compact ? 185 : 254;
 
-  const isNeckline = !compact && viewMode === "neckline";
+  const [layout, setLayout] = useState<AnchorLayout>(() => {
+    const fallbackHalf = Math.max(38, Math.min(115, [...displayName].length * 14));
+    return {
+      scale: 1,
+      leftX: 250 - fallbackHalf,
+      leftY: baselineY - 20,
+      rightX: 250 + fallbackHalf,
+      rightY: baselineY - 20,
+      estWidthMm: Math.round(fallbackHalf * 0.28),
+    };
+  });
 
-  const fontSize = compact
-    ? charCount > 8
-      ? 52
-      : charCount > 5
-        ? 64
-        : 76
-    : isNeckline
-      ? charCount > 8
-        ? 26
-        : 34
-      : charCount > 10
-        ? 56
-        : charCount > 6
-          ? 68
-          : 84;
+  useLayoutEffect(() => {
+    let cancelled = false;
 
-  const anchorY = compact ? 155 : isNeckline ? 175 + (chain.dropPx - 68) * 1.15 : 138 + (chain.dropPx - 68) * 0.45;
-  const halfSpan = compact
-    ? Math.max(40, Math.min(82, charCount * 15))
-    : isNeckline
-      ? Math.max(24, Math.min(54, charCount * 7.5))
-      : Math.max(46, Math.min(118, charCount * 16));
-  const leftJumpX = 250 - halfSpan;
-  const rightJumpX = 250 + halfSpan;
-  const jumpY = isNeckline ? anchorY + 8 : anchorY + 26;
+    const runMeasure = () => {
+      if (cancelled) return;
+      const canvasMeasured = measureCalligraphyTerminals(
+        displayName,
+        script.fontFamily,
+        baseFontSize,
+        baselineY,
+        maxAllowedWidth
+      );
+      if (canvasMeasured) {
+        setLayout(canvasMeasured);
+        return;
+      }
 
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (compact || isNeckline) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: nx * 6, y: ny * -5 });
-  };
+      const el = textRef.current;
+      if (!el) return;
+      try {
+        const bbox = el.getBBox();
+        if (!bbox || bbox.width <= 0) return;
+        const scale = bbox.width > maxAllowedWidth ? maxAllowedWidth / bbox.width : 1;
+        const halfW = (bbox.width * scale) / 2;
+        const midY = baselineY + (bbox.y - baselineY + bbox.height * 0.45) * scale;
+        setLayout({
+          scale,
+          leftX: Math.max(96, 250 - halfW),
+          leftY: midY,
+          rightX: Math.min(404, 250 + halfW),
+          rightY: midY,
+          estWidthMm: Math.max(14, Math.min(44, Math.round(halfW * 2 * 0.145))),
+        });
+      } catch {
+        // ignore if unmounted
+      }
+    };
 
-  const captionText =
-    locale === "ar"
-      ? `${finish.labelAr} · ${script.labelAr} · ${chain.labelAr}`
-      : `${finish.labelEn} · ${script.labelEn} · ${chain.id}`;
+    runMeasure();
+    if (typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(runMeasure).catch(() => {});
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [displayName, script.fontFamily, baseFontSize, baselineY, maxAllowedWidth]);
+
+  const { leftLinks, rightLinks } = useMemo(() => {
+    const ringOffset = compact ? 5.5 : 5;
+    const leftStart: Point = { x: 86, y: -10 };
+    const leftCtrl: Point = { x: layout.leftX - 38, y: layout.leftY * 0.64 };
+    const leftEnd: Point = { x: layout.leftX - ringOffset, y: layout.leftY };
+
+    const rightStart: Point = { x: 414, y: -10 };
+    const rightCtrl: Point = { x: layout.rightX + 38, y: layout.rightY * 0.64 };
+    const rightEnd: Point = { x: layout.rightX + ringOffset, y: layout.rightY };
+
+    const count = compact ? 22 : 34;
+    return {
+      leftLinks: sampleQuadraticCurve(leftStart, leftCtrl, leftEnd, count),
+      rightLinks: sampleQuadraticCurve(rightStart, rightCtrl, rightEnd, count),
+    };
+  }, [layout.leftX, layout.leftY, layout.rightX, layout.rightY, compact]);
+
+  const finishLabel = locale === "ar" ? finish.labelAr : finish.labelEn;
+  const scriptLabel = locale === "ar" ? script.labelAr : script.labelEn;
+  const chainLabel = locale === "ar" ? chain.labelAr : chain.id;
 
   return (
     <div
       className={
         compact
           ? "w-full"
-          : "p-2.5 bg-[#FFFDF9] border border-[#E0D7C9] shadow-[0_20px_50px_-20px_rgba(30,26,23,0.18)]"
+          : "bg-[#FFFDF9] border border-[#E0D7C9] p-3 shadow-[0_24px_60px_-24px_rgba(30,26,23,0.16)]"
       }
     >
       <div
-        onMouseMove={handleMove}
-        onMouseLeave={() => setTilt({ x: 0, y: 0 })}
         className={`relative w-full overflow-hidden select-none ${
           compact ? "aspect-square" : "aspect-[5/4]"
         }`}
         style={{
-          background: isNeckline
-            ? "linear-gradient(180deg, #F6F0E6 0%, #EDE3D3 100%)"
-            : "radial-gradient(70% 66% at 50% 42%, #2B211E 0%, #1A1413 65%, #120E0D 100%)",
+          background:
+            "radial-gradient(64% 58% at 50% 34%, #25201D 0%, #171312 68%, #100D0C 100%)",
         }}
         role="img"
-        aria-label={`Live metallic preview of ${displayName} in ${finish.labelEn}`}
+        aria-label={`Jeweler's preview of ${displayName} in ${finish.labelEn}`}
       >
-        {!compact && !isNeckline && (
-          <div
-            className="pointer-events-none absolute inset-0 opacity-20"
-            style={{
-              background: `radial-gradient(circle at ${50 + tilt.x * 4}% ${
-                45 - tilt.y * 4
-              }%, rgba(235,217,190,0.35), transparent 55%)`,
-            }}
-          />
-        )}
-
-        <svg
-          viewBox="0 0 500 400"
-          className="w-full h-full transition-transform duration-300 ease-out"
-          style={{
-            transform:
-              compact || isNeckline
-                ? undefined
-                : `perspective(900px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
-          }}
-        >
+        <svg viewBox="0 0 500 400" className="w-full h-full">
           <defs>
-            <linearGradient id={`metal-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={`metal-${uid}`} x1="8%" y1="0%" x2="92%" y2="100%">
               <stop offset="0%" stopColor={finish.svgStops[0]} />
-              <stop offset="32%" stopColor={finish.svgStops[1]} />
-              <stop offset="68%" stopColor={finish.svgStops[2]} />
+              <stop offset="35%" stopColor={finish.svgStops[1]} />
+              <stop offset="72%" stopColor={finish.svgStops[2]} />
               <stop offset="100%" stopColor={finish.svgStops[3]} />
             </linearGradient>
 
-            <filter id={`relief-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <filter id={`cast-${uid}`} x="-20%" y="-20%" width="140%" height="150%">
               <feDropShadow
                 dx="0"
-                dy={isNeckline ? "3" : "10"}
-                stdDeviation={isNeckline ? "2.5" : "8"}
+                dy={compact ? "6" : "9"}
+                stdDeviation={compact ? "4" : "6.5"}
                 floodColor="#000000"
-                floodOpacity={isNeckline ? "0.22" : "0.6"}
+                floodOpacity="0.58"
               />
             </filter>
           </defs>
 
-          {isNeckline ? (
-            <>
-              {/* Minimalist architectural collarbone silhouette */}
-              <g fill="none" stroke="#B6A58F" strokeWidth="1.2">
-                {/* Neck & shoulders */}
-                <path d="M 188 18 C 194 78 192 108 164 134 C 120 156 58 172 18 198" />
-                <path d="M 312 18 C 306 78 308 108 336 134 C 380 156 442 172 482 198" />
-                {/* Subtle clavicles */}
-                <path d="M 164 152 Q 204 166 238 158" opacity="0.55" />
-                <path d="M 336 152 Q 296 166 262 158" opacity="0.55" />
-              </g>
-
-              {/* Dashed reference guides for all 3 lengths */}
-              <g fill="none" stroke="#C7B9A6" strokeDasharray="3 4" strokeWidth="0.9" opacity="0.7">
-                <path d="M 192 86 Q 250 202 308 86" />
-                <path d="M 192 86 Q 250 232 308 86" />
-                <path d="M 192 86 Q 250 266 308 86" />
-              </g>
-              <g fill="#85663E" fontSize="9.5" style={{ fontFamily: '"DM Sans", sans-serif' }}>
-                <text x="358" y="182">40 cm</text>
-                <text x="358" y="216">45 cm</text>
-                <text x="358" y="252">50 cm</text>
-              </g>
-
-              {/* Active necklace draped on neckline */}
-              <path
-                d={`M 192 86 Q ${leftJumpX - 18} ${(jumpY + 86) * 0.56} ${leftJumpX} ${jumpY}`}
+          {/* True articulated fine-link diamond-cut cable chain */}
+          <g>
+            {[...leftLinks, ...rightLinks].map((lk, idx) => (
+              <ellipse
+                key={idx}
+                cx={lk.x}
+                cy={lk.y}
+                rx={compact ? 3.8 : lk.flat ? 3.6 : 2.3}
+                ry={compact ? 1.5 : lk.flat ? 1.45 : 0.9}
+                transform={`rotate(${lk.angleDeg} ${lk.x} ${lk.y})`}
                 fill="none"
                 stroke={`url(#metal-${uid})`}
-                strokeWidth="2"
+                strokeWidth={compact ? "1.4" : lk.flat ? "1.15" : "1.65"}
               />
-              <path
-                d={`M 308 86 Q ${rightJumpX + 18} ${(jumpY + 86) * 0.56} ${rightJumpX} ${jumpY}`}
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="2"
-              />
-              <circle cx={leftJumpX} cy={jumpY} r="2.6" fill="none" stroke={`url(#metal-${uid})`} strokeWidth="1.4" />
-              <circle cx={rightJumpX} cy={jumpY} r="2.6" fill="none" stroke={`url(#metal-${uid})`} strokeWidth="1.4" />
-            </>
-          ) : (
-            <>
-              {!compact && (
-                <g opacity="0.16" stroke="#D8C2A2" strokeWidth="0.5" fill="none">
-                  <circle cx="250" cy="215" r="142" strokeDasharray="2 6" />
-                  <circle cx="250" cy="215" r="172" strokeDasharray="1 10" />
-                </g>
-              )}
-
-              {/* Fine diamond-cut catenary chain */}
-              <path
-                d={`M 78 -14 Q ${leftJumpX - 38} ${(anchorY + 12) * 0.68} ${leftJumpX} ${jumpY}`}
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth={compact ? "3" : "2.4"}
-                strokeDasharray="1.8 3.2"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M 422 -14 Q ${rightJumpX + 38} ${(anchorY + 12) * 0.68} ${rightJumpX} ${jumpY}`}
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth={compact ? "3" : "2.4"}
-                strokeDasharray="1.8 3.2"
-                strokeLinecap="round"
-              />
-
-              <path
-                d={`M 78 -14 Q ${leftJumpX - 38} ${(anchorY + 12) * 0.68} ${leftJumpX} ${jumpY}`}
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="0.9"
-                opacity="0.7"
-              />
-              <path
-                d={`M 422 -14 Q ${rightJumpX + 38} ${(anchorY + 12) * 0.68} ${rightJumpX} ${jumpY}`}
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="0.9"
-                opacity="0.7"
-              />
-
-              {/* Soldered side bail eyelets connecting chain jump rings to pendant terminals */}
-              <line
-                x1={leftJumpX + 3}
-                y1={jumpY}
-                x2={leftJumpX + 16}
-                y2={jumpY + 4}
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              <line
-                x1={rightJumpX - 3}
-                y1={jumpY}
-                x2={rightJumpX - 16}
-                y2={jumpY + 4}
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-
-              <circle
-                cx={leftJumpX}
-                cy={jumpY}
-                r="5"
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="2.1"
-              />
-              <circle
-                cx={rightJumpX}
-                cy={jumpY}
-                r="5"
-                fill="none"
-                stroke={`url(#metal-${uid})`}
-                strokeWidth="2.1"
-              />
-            </>
-          )}
-
-          {/* Sculpted Arabic calligraphy name */}
-          <g filter={`url(#relief-${uid})`}>
-            <text
-              x="250"
-              y={isNeckline ? anchorY + 22 : anchorY + 52}
-              textAnchor="middle"
-              direction="rtl"
-              lang="ar"
-              className="arabic-script"
-              style={{
-                fontFamily: script.fontFamily,
-                fontSize: `${fontSize}px`,
-                fontWeight: 700,
-                fill: finish.svgStops[3],
-              }}
-              transform="translate(0, 1.5)"
-            >
-              {displayName}
-            </text>
-
-            <text
-              x="250"
-              y={isNeckline ? anchorY + 22 : anchorY + 52}
-              textAnchor="middle"
-              direction="rtl"
-              lang="ar"
-              className="arabic-script"
-              style={{
-                fontFamily: script.fontFamily,
-                fontSize: `${fontSize}px`,
-                fontWeight: 700,
-                fill: `url(#metal-${uid})`,
-                stroke: finish.svgStops[0],
-                strokeWidth: isNeckline ? "0.25px" : "0.45px",
-              }}
-            >
-              {displayName}
-            </text>
+            ))}
           </g>
 
-          {!compact && (
-            <text
-              x="250"
-              y="374"
-              textAnchor="middle"
-              fill={isNeckline ? "#5F574F" : "#C7B9A6"}
-              fontSize="10"
-              letterSpacing={locale === "ar" ? "0" : "3"}
-              style={{
-                fontFamily: '"DM Sans", sans-serif',
-                textTransform: locale === "ar" ? "none" : "uppercase",
-              }}
+          {/* Soldered eyelets & jump rings meeting exact pixel terminals */}
+          <g filter={`url(#cast-${uid})`}>
+            <line
+              x1={layout.leftX - 4}
+              y1={layout.leftY}
+              x2={layout.leftX + 3}
+              y2={layout.leftY}
+              stroke={`url(#metal-${uid})`}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <line
+              x1={layout.rightX - 3}
+              y1={layout.rightY}
+              x2={layout.rightX + 4}
+              y2={layout.rightY}
+              stroke={`url(#metal-${uid})`}
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <circle
+              cx={layout.leftX - 5}
+              cy={layout.leftY}
+              r={compact ? "4.6" : "4.2"}
+              fill="none"
+              stroke={`url(#metal-${uid})`}
+              strokeWidth="1.9"
+            />
+            <circle
+              cx={layout.rightX + 5}
+              cy={layout.rightY}
+              r={compact ? "4.6" : "4.2"}
+              fill="none"
+              stroke={`url(#metal-${uid})`}
+              strokeWidth="1.9"
+            />
+
+            {/* Seamless cast Arabic Calligraphy Pendant (no stroke to prevent ligature seam artifacts) */}
+            <g
+              transform={`translate(250 ${baselineY}) scale(${layout.scale}) translate(-250 ${-baselineY})`}
             >
-              {captionText}
-            </text>
-          )}
+              <text
+                x="250"
+                y={baselineY}
+                textAnchor="middle"
+                direction="rtl"
+                lang="ar"
+                className="arabic-script"
+                transform="translate(0, 1.8)"
+                style={{
+                  fontFamily: script.fontFamily,
+                  fontSize: `${baseFontSize}px`,
+                  fontWeight: 700,
+                  fill: finish.svgStops[3],
+                }}
+              >
+                {displayName}
+              </text>
+
+              <text
+                ref={textRef}
+                x="250"
+                y={baselineY}
+                textAnchor="middle"
+                direction="rtl"
+                lang="ar"
+                className="arabic-script"
+                style={{
+                  fontFamily: script.fontFamily,
+                  fontSize: `${baseFontSize}px`,
+                  fontWeight: 700,
+                  fill: `url(#metal-${uid})`,
+                }}
+              >
+                {displayName}
+              </text>
+            </g>
+          </g>
         </svg>
       </div>
+
+      {/* Crisp museum specification plate inside white mat */}
+      {!compact && (
+        <div className="pt-3 px-1 pb-0.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#5F574F]">
+          <span>
+            {finishLabel} · {scriptLabel} · {chainLabel}
+          </span>
+          <span className="font-mono text-[#85663E] shrink-0">
+            ~{layout.estWidthMm} mm
+          </span>
+        </div>
+      )}
     </div>
   );
 };

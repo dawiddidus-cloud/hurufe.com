@@ -36,7 +36,6 @@ export const BagDrawer: React.FC = () => {
 
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD_SAR - subtotalSar);
   const progressPct = Math.min(100, (subtotalSar / FREE_SHIPPING_THRESHOLD_SAR) * 100);
-  const slideOffset = locale === "ar" ? "-100%" : "100%";
 
   return (
     <AnimatePresence>
@@ -57,9 +56,9 @@ export const BagDrawer: React.FC = () => {
           />
 
           <motion.aside
-            initial={{ x: slideOffset }}
+            initial={{ x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: slideOffset }}
+            exit={{ x: "100%" }}
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#FAF7F2] text-[#1E1A17] border-s border-[#E0D7C9] shadow-2xl"
           >

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Check, Delete, Keyboard, MessageCircle, Minus, Plus, RotateCcw, Ruler, Sparkles } from "lucide-react";
+import { Check, Delete, Keyboard, MessageCircle, Minus, Plus, RotateCcw } from "lucide-react";
 import {
   CHAINS,
   FINISHES,
-  FREE_SHIPPING_THRESHOLD_SAR,
   INSPIRATION_NAMES,
   SCRIPTS,
   type ChainId,
@@ -30,7 +29,6 @@ export const AtelierStudio: React.FC = () => {
   const [scriptId, setScriptId] = useState<ScriptId>("naskh");
   const [finishId, setFinishId] = useState<FinishId>("gold_18k_vermeil");
   const [chainId, setChainId] = useState<ChainId>("45cm");
-  const [viewMode, setViewMode] = useState<"tray" | "neckline">("tray");
   const [quantity, setQuantity] = useState(1);
   const [spellingConfirmed, setSpellingConfirmed] = useState(false);
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -91,11 +89,11 @@ export const AtelierStudio: React.FC = () => {
   return (
     <section
       id="atelier"
-      className="bg-[#FAF7F2] text-[#1E1A17] py-20 sm:py-28 border-t border-[#E0D7C9]"
+      className="bg-[#FAF7F2] text-[#1E1A17] py-24 sm:py-32 border-t border-[#E0D7C9]"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs uppercase tracking-[0.24em] text-[#85663E] font-medium">
+        <div className="max-w-2xl mb-14">
+          <p className="text-xs uppercase tracking-[0.26em] text-[#85663E] font-medium">
             {t.atelier.eyebrow}
           </p>
           <h2 className="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl font-light text-[#1E1A17]">
@@ -104,100 +102,30 @@ export const AtelierStudio: React.FC = () => {
           <p className="mt-4 text-base text-[#5F574F] leading-relaxed">{t.atelier.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Live Metallic Preview Stage */}
-          <div className="lg:col-span-6 lg:sticky lg:top-24 space-y-4">
-            {/* Preview Mode Toggle (Velvet Tray vs Neckline Scale) */}
-            <div className="flex items-center justify-between gap-2">
-              <div
-                role="tablist"
-                aria-label={locale === "ar" ? "وضع المعاينة" : "Preview stage mode"}
-                className="inline-flex border border-[#D8CEBE] bg-[#FFFDF9] p-0.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === "tray"}
-                  onClick={() => setViewMode("tray")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] transition-colors ${
-                    viewMode === "tray"
-                      ? "bg-[#5B1F26] text-[#FAF7F2]"
-                      : "text-[#5F574F] hover:text-[#1E1A17]"
-                  }`}
-                >
-                  <Sparkles className="h-3 w-3" />
-                  <span>{locale === "ar" ? "عرض المخمل" : "Velvet Tray"}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === "neckline"}
-                  onClick={() => setViewMode("neckline")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] transition-colors ${
-                    viewMode === "neckline"
-                      ? "bg-[#5B1F26] text-[#FAF7F2]"
-                      : "text-[#5F574F] hover:text-[#1E1A17]"
-                  }`}
-                >
-                  <Ruler className="h-3 w-3" />
-                  <span>{locale === "ar" ? "مقاس العنق" : "Neckline Scale"}</span>
-                </button>
-              </div>
-              <span className="text-[11px] text-[#5F574F] hidden sm:inline">
-                {locale === "ar" ? "معاينة فورية بدقة" : "Live proportion study"}
-              </span>
-            </div>
-
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Pure Uncluttered Jeweler's Tray Preview Stage */}
+          <div className="lg:col-span-6 lg:sticky lg:top-28">
             <PendantPreview
               arabicName={name}
               scriptId={scriptId}
               finishId={finishId}
               chainId={chainId}
               locale={locale}
-              viewMode={viewMode}
             />
-
-            {/* Curated Arabic Inspiration Chips */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] uppercase tracking-[0.18em] text-[#5F574F] me-1">
-                {t.atelier.inspirationLabel}:
-              </span>
-              {INSPIRATION_NAMES.map((preset) => (
-                <button
-                  key={preset.ar}
-                  type="button"
-                  onClick={() => {
-                    setName(preset.ar);
-                    setSpellingConfirmed(false);
-                    setErrorMsg("");
-                  }}
-                  className={`px-3 py-1.5 border text-xs transition-colors flex items-center gap-2 ${
-                    name.trim() === preset.ar
-                      ? "border-[#5B1F26] bg-[#5B1F26]/[0.06] text-[#1E1A17]"
-                      : "border-[#D8CEBF] bg-[#FFFDF9] text-[#4B443D] hover:border-[#5B1F26]"
-                  }`}
-                >
-                  <span className="arabic-script text-sm text-[#5B1F26] font-medium" dir="rtl" lang="ar">
-                    {preset.ar}
-                  </span>
-                  <span className="text-[11px] text-[#5F574F]">{preset.translit}</span>
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Configuration Controls */}
-          <div className="lg:col-span-6 space-y-7 bg-[#FFFDF9] border border-[#E0D7C9] p-6 sm:p-8 shadow-[0_18px_45px_-28px_rgba(30,26,23,0.18)]">
-            {/* Step 1: Arabic Name Input */}
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2.5">
+          {/* Calm Architectural Salon Configurator */}
+          <div className="lg:col-span-6 bg-[#FFFDF9] border border-[#E0D7C9] p-6 sm:p-9 shadow-[0_18px_45px_-28px_rgba(30,26,23,0.14)] divide-y divide-[#EAE2D4]">
+            {/* 01 · Engraving */}
+            <div className="pb-7">
+              <div className="flex items-center justify-between gap-2 mb-3">
                 <label
                   htmlFor="atelier-arabic-input"
                   className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium"
                 >
-                  {t.atelier.inputLabel}
+                  01 · {t.atelier.inputLabel}
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                   <span className="text-[11px] font-mono text-[#5F574F]">{charCount} / 20</span>
                   <button
                     type="button"
@@ -214,7 +142,7 @@ export const AtelierStudio: React.FC = () => {
               <input
                 id="atelier-arabic-input"
                 type="text"
-                dir="rtl"
+                dir="ltr"
                 lang="ar"
                 maxLength={20}
                 autoComplete="off"
@@ -234,11 +162,39 @@ export const AtelierStudio: React.FC = () => {
                 </p>
               )}
 
+              {/* Quiet Inline Inspiration Links */}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[#5F574F]">
+                  {t.atelier.inspirationLabel}:
+                </span>
+                {INSPIRATION_NAMES.slice(0, 5).map((preset) => (
+                  <button
+                    key={preset.ar}
+                    type="button"
+                    onClick={() => {
+                      setName(preset.ar);
+                      setSpellingConfirmed(false);
+                      setErrorMsg("");
+                    }}
+                    className={`inline-flex items-center gap-1.5 py-0.5 border-b transition-colors ${
+                      name.trim() === preset.ar
+                        ? "border-[#5B1F26] text-[#5B1F26] font-medium"
+                        : "border-transparent text-[#5F574F] hover:text-[#1E1A17] hover:border-[#C7B9A6]"
+                    }`}
+                  >
+                    <span className="arabic-script text-sm" dir="rtl" lang="ar">
+                      {preset.ar}
+                    </span>
+                    <span className="text-[11px] opacity-80">{preset.translit}</span>
+                  </button>
+                ))}
+              </div>
+
               {/* Virtual On-Screen Arabic Keyboard */}
               {showKeyboard && (
                 <div
-                  className="mt-3 p-3 bg-[#F1EAE0] border border-[#D8CEBF] space-y-1.5"
-                  dir="rtl"
+                  className="mt-4 p-3 bg-[#F1EAE0] border border-[#D8CEBF] space-y-1.5"
+                  dir="ltr"
                   aria-label="Arabic virtual keyboard"
                 >
                   {ARABIC_KEYBOARD_ROWS.map((row, idx) => (
@@ -286,11 +242,15 @@ export const AtelierStudio: React.FC = () => {
                 </div>
               )}
 
-              <div className="mt-3 border-s-2 border-[#85663E] ps-3.5 text-xs leading-relaxed text-[#5F574F]">
-                <p>{t.atelier.helperNote}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F574F]">
+                <span>
+                  {locale === "ar"
+                    ? "لا نعتمد الترجمة الآلية لضمان أصالة الاسم."
+                    : "Names are never auto-translated."}
+                </span>
                 <a
                   href="#contact"
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-[#5B1F26] font-medium hover:underline"
+                  className="inline-flex items-center gap-1.5 text-[#5B1F26] font-medium hover:underline"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   <span>{t.atelier.askConciergeBtn}</span>
@@ -298,12 +258,12 @@ export const AtelierStudio: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 2: Calligraphy Script */}
-            <fieldset>
-              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-2.5">
-                {t.atelier.scriptLabel}
+            {/* 02 · Calligraphy Script */}
+            <fieldset className="py-7">
+              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
+                02 · {t.atelier.scriptLabel}
               </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2.5">
                 {SCRIPTS.map((s) => {
                   const active = s.id === scriptId;
                   return (
@@ -312,14 +272,14 @@ export const AtelierStudio: React.FC = () => {
                       type="button"
                       onClick={() => setScriptId(s.id)}
                       aria-pressed={active}
-                      className={`p-3 border text-start transition-all ${
+                      className={`py-3.5 px-3 border text-center transition-all ${
                         active
                           ? "border-[#5B1F26] bg-[#5B1F26]/[0.05] ring-1 ring-[#5B1F26]"
                           : "border-[#DFD5C5] bg-[#FAF7F2] hover:border-[#B6A58F]"
                       }`}
                     >
                       <div
-                        className="arabic-script text-xl text-[#5B1F26] mb-1"
+                        className="arabic-script text-2xl text-[#5B1F26] mb-1.5 truncate"
                         style={{ fontFamily: s.fontFamily }}
                         dir="rtl"
                         lang="ar"
@@ -329,19 +289,16 @@ export const AtelierStudio: React.FC = () => {
                       <div className="text-xs font-medium text-[#1E1A17]">
                         {locale === "ar" ? s.labelAr : s.labelEn}
                       </div>
-                      <div className="text-[11px] text-[#5F574F] mt-0.5 leading-snug">
-                        {locale === "ar" ? s.noteAr : s.noteEn}
-                      </div>
                     </button>
                   );
                 })}
               </div>
             </fieldset>
 
-            {/* Step 3: Precious Metal Finish */}
-            <fieldset>
-              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-2.5">
-                {t.atelier.finishLabel}
+            {/* 03 · Precious Metal */}
+            <fieldset className="py-7">
+              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
+                03 · {t.atelier.finishLabel}
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {FINISHES.map((f) => {
@@ -359,7 +316,7 @@ export const AtelierStudio: React.FC = () => {
                       }`}
                     >
                       <span
-                        className="mt-0.5 h-5 w-5 rounded-full shrink-0 border border-black/15 shadow-xs"
+                        className="mt-0.5 h-5 w-5 rounded-full shrink-0 border border-black/15"
                         style={{ background: f.swatchGradient }}
                       />
                       <div>
@@ -376,73 +333,71 @@ export const AtelierStudio: React.FC = () => {
               </div>
             </fieldset>
 
-            {/* Step 4: Chain Length */}
-            <fieldset>
-              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-2.5">
-                {t.atelier.chainLabel}
-              </legend>
-              <div className="grid grid-cols-3 gap-2.5">
-                {CHAINS.map((c) => {
-                  const active = c.id === chainId;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setChainId(c.id)}
-                      aria-pressed={active}
-                      className={`py-2.5 px-3 border text-center transition-all ${
-                        active
-                          ? "border-[#5B1F26] bg-[#5B1F26]/[0.05] ring-1 ring-[#5B1F26] text-[#1E1A17]"
-                          : "border-[#DFD5C5] bg-[#FAF7F2] text-[#4B443D] hover:border-[#B6A58F]"
-                      }`}
-                    >
-                      <div className="text-sm font-medium">
-                        {locale === "ar" ? c.labelAr : c.labelEn}
-                      </div>
-                      <div className="text-[11px] text-[#5F574F]">
-                        {c.surchargeSar > 0
-                          ? `+${formatPrice(c.surchargeSar)}`
-                          : locale === "ar"
-                            ? "مشمول"
-                            : "Included"}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-xs text-[#5F574F]">
-                {locale === "ar" ? activeChain.fitAr : activeChain.fitEn}
-              </p>
-            </fieldset>
+            {/* 04 · Chain Length & Reservation */}
+            <div className="pt-7 space-y-6">
+              <fieldset>
+                <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
+                  04 · {t.atelier.chainLabel}
+                </legend>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {CHAINS.map((c) => {
+                    const active = c.id === chainId;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => setChainId(c.id)}
+                        aria-pressed={active}
+                        className={`py-2.5 px-3 border text-center transition-all ${
+                          active
+                            ? "border-[#5B1F26] bg-[#5B1F26]/[0.05] ring-1 ring-[#5B1F26] text-[#1E1A17]"
+                            : "border-[#DFD5C5] bg-[#FAF7F2] text-[#4B443D] hover:border-[#B6A58F]"
+                        }`}
+                      >
+                        <div className="text-sm font-medium">
+                          {locale === "ar" ? c.labelAr : c.labelEn}
+                        </div>
+                        <div className="text-[11px] text-[#5F574F]">
+                          {c.surchargeSar > 0
+                            ? `+${formatPrice(c.surchargeSar)}`
+                            : locale === "ar"
+                              ? "مشمول"
+                              : "Included"}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2.5 text-xs text-[#5F574F]">
+                  {locale === "ar" ? activeChain.fitAr : activeChain.fitEn}
+                </p>
+              </fieldset>
 
-            {/* Spelling Confirmation Checkbox */}
-            <label className="flex items-start gap-3 p-3.5 border border-[#DFD5C5] bg-[#FAF7F2] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={spellingConfirmed}
-                onChange={(e) => {
-                  setSpellingConfirmed(e.target.checked);
-                  setErrorMsg("");
-                }}
-                className="sr-only"
-              />
-              <span
-                aria-hidden="true"
-                className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center border transition-colors ${
-                  spellingConfirmed
-                    ? "border-[#5B1F26] bg-[#5B1F26] text-[#FAF7F2]"
-                    : "border-[#A99A86] bg-[#FFFDF9]"
-                }`}
-              >
-                {spellingConfirmed && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
-              </span>
-              <span className="text-xs leading-relaxed text-[#2C2621]">
-                {t.atelier.confirmSpellingLabel}
-              </span>
-            </label>
+              <label className="flex items-start gap-3 p-3.5 border border-[#DFD5C5] bg-[#FAF7F2] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={spellingConfirmed}
+                  onChange={(e) => {
+                    setSpellingConfirmed(e.target.checked);
+                    setErrorMsg("");
+                  }}
+                  className="sr-only"
+                />
+                <span
+                  aria-hidden="true"
+                  className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center border transition-colors ${
+                    spellingConfirmed
+                      ? "border-[#5B1F26] bg-[#5B1F26] text-[#FAF7F2]"
+                      : "border-[#A99A86] bg-[#FFFDF9]"
+                  }`}
+                >
+                  {spellingConfirmed && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+                </span>
+                <span className="text-xs leading-relaxed text-[#2C2621]">
+                  {t.atelier.confirmSpellingLabel}
+                </span>
+              </label>
 
-            {/* Quantity + Reserve CTA */}
-            <div className="space-y-2.5 pt-2 border-t border-[#E0D7C9]">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                 <div className="flex items-center justify-between border border-[#D4C8B8] bg-[#FAF7F2]">
                   <button
@@ -479,18 +434,12 @@ export const AtelierStudio: React.FC = () => {
                 </button>
               </div>
 
-              <p className="text-[11px] text-[#5F574F] text-center sm:text-end">
-                {locale === "ar"
-                  ? `شحن سريع مؤمّن مجاني للطلبات فوق ${formatPrice(FREE_SHIPPING_THRESHOLD_SAR)}`
-                  : `Complimentary insured courier on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD_SAR)}`}
-              </p>
+              {errorMsg && (
+                <p className="text-xs text-[#9E2A2B]" role="alert">
+                  {errorMsg}
+                </p>
+              )}
             </div>
-
-            {errorMsg && (
-              <p className="text-xs text-[#9E2A2B]" role="alert">
-                {errorMsg}
-              </p>
-            )}
           </div>
         </div>
       </div>
