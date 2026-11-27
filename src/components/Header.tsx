@@ -21,7 +21,7 @@ export const Header: React.FC = () => {
   const currencyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -59,46 +59,22 @@ export const Header: React.FC = () => {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
         scrolled
-          ? "bg-[rgba(250,247,242,0.97)] backdrop-blur-md border-b border-[#E0D7C9] shadow-[0_6px_24px_-16px_rgba(30,26,23,0.16)]"
-          : "bg-[rgba(250,247,242,0.92)] backdrop-blur-xs border-b border-[#E0D7C9]/60"
+          ? "bg-[rgba(250,247,242,0.97)] backdrop-blur-md border-b border-[#E3DACB] py-3.5 shadow-[0_4px_24px_-18px_rgba(30,26,23,0.14)]"
+          : "bg-[rgba(250,247,242,0.9)] backdrop-blur-xs py-5"
       }`}
     >
-      {/* Slim Editorial Announcement Bar (collapses smoothly when scrolled) */}
-      <div
-        className={`overflow-hidden bg-[#1A1514] text-[#EBD9BE] transition-all duration-300 ${
-          scrolled ? "max-h-0 opacity-0" : "max-h-10 opacity-100"
-        }`}
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-8 py-1.5 text-center text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">
-          <span className="hidden sm:inline">
-            {locale === "ar"
-              ? "شحن سريع مؤمّن مجاني للطلبات فوق ٣٥٠ ر.س · تُصاغ كل قطعة يدوياً خلال ٣–٥ أيام عمل"
-              : "Complimentary insured courier over 350 SAR · Handcrafted to order in 3–5 business days"}
-          </span>
-          <span className="sm:hidden">
-            {locale === "ar"
-              ? "شحن مجاني فوق ٣٥٠ ر.س · صياغة خلال ٣–٥ أيام"
-              : "Free courier 350+ SAR · Crafted in 3–5 days"}
-          </span>
-        </div>
-      </div>
-
-      <div
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 transition-all duration-300 ${
-          scrolled ? "py-2.5" : "py-3.5"
-        }`}
-      >
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-8">
         {/* Brand Mark */}
         <a
           href="#top"
-          className="group flex flex-col items-start focus-visible:outline-none"
+          className="group flex flex-col items-start focus-visible:outline-none shrink-0"
           aria-label="HURUFÉ home"
         >
-          <span className="font-serif text-2xl tracking-[0.26em] text-[#1E1A17] transition-colors group-hover:text-[#5B1F26]">
+          <span className="font-serif text-xl sm:text-2xl tracking-[0.22em] sm:tracking-[0.3em] text-[#1E1A17] transition-colors group-hover:text-[#5B1F26]">
             HURUFÉ
           </span>
           <span
-            className="arabic-script text-sm text-[#5B1F26] leading-none mt-0.5 self-center"
+            className="arabic-script text-xs sm:text-sm text-[#5B1F26] leading-none mt-0.5 self-center"
             lang="ar"
             dir="rtl"
           >
@@ -107,7 +83,7 @@ export const Header: React.FC = () => {
         </a>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-9" aria-label="Primary">
+        <nav className="hidden lg:flex items-center gap-10" aria-label="Primary">
           {navItems.map((item) => (
             <a
               key={item.href}
@@ -119,19 +95,19 @@ export const Header: React.FC = () => {
           ))}
         </nav>
 
-        {/* Luxury Utility Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Segmented Language Switcher (EN | ع) */}
+        {/* Quiet Utility Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          {/* Segmented Language Toggle (EN | العربية) */}
           <div
             role="group"
-            aria-label={locale === "ar" ? "اختيار اللغة" : "Language selector"}
-            className="inline-flex items-center border border-[#D6CBB9] bg-[#FFFDF9] p-0.5 rounded-xs"
+            aria-label="Language selector"
+            className="inline-flex items-center border border-[#DFD5C5] bg-[#FFFDF9] p-0.5 rounded-xs"
           >
             <button
               type="button"
               onClick={() => setLocale("en")}
               aria-pressed={locale === "en"}
-              className={`px-2 py-1 text-[11px] font-medium tracking-[0.12em] transition-colors rounded-[1px] ${
+              className={`px-2 py-1 text-[10px] sm:text-[11px] font-medium tracking-[0.1em] transition-colors rounded-[1px] ${
                 locale === "en"
                   ? "bg-[#5B1F26] text-[#FAF7F2]"
                   : "text-[#5F574F] hover:text-[#1E1A17]"
@@ -143,7 +119,7 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => setLocale("ar")}
               aria-pressed={locale === "ar"}
-              className={`arabic-script px-2 py-1 text-[11px] font-medium leading-none transition-colors rounded-[1px] ${
+              className={`arabic-script px-2 py-1 text-[10px] sm:text-[11px] font-medium leading-none transition-colors rounded-[1px] ${
                 locale === "ar"
                   ? "bg-[#5B1F26] text-[#FAF7F2]"
                   : "text-[#5F574F] hover:text-[#1E1A17]"
@@ -154,7 +130,7 @@ export const Header: React.FC = () => {
             </button>
           </div>
 
-          {/* Custom Accessible Currency Dropdown */}
+          {/* Custom Currency Dropdown */}
           <div ref={currencyRef} className="relative hidden sm:block">
             <button
               type="button"
@@ -162,8 +138,8 @@ export const Header: React.FC = () => {
               onClick={() => setCurrencyMenuOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={currencyMenuOpen}
-              aria-label={locale === "ar" ? "تغيير العملة" : "Select currency"}
-              className="inline-flex items-center gap-1.5 border border-[#D6CBB9] bg-[#FFFDF9] px-2.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#1E1A17] hover:border-[#5B1F26] transition-colors rounded-xs whitespace-nowrap"
+              aria-label="Select currency"
+              className="inline-flex items-center gap-1.5 border border-[#DFD5C5] bg-[#FFFDF9] px-2.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#1E1A17] hover:border-[#5B1F26] transition-colors rounded-xs whitespace-nowrap"
             >
               <span>{currency}</span>
               <ChevronDown
@@ -177,7 +153,7 @@ export const Header: React.FC = () => {
               <div
                 role="listbox"
                 aria-label="Currency options"
-                className="absolute end-0 mt-1.5 w-52 bg-[#FFFDF9] border border-[#D6CBB9] shadow-[0_18px_40px_-14px_rgba(30,26,23,0.22)] py-1 z-50"
+                className="absolute right-0 mt-1.5 w-52 bg-[#FFFDF9] border border-[#DFD5C5] shadow-[0_18px_40px_-14px_rgba(30,26,23,0.18)] py-1 z-50"
               >
                 {currencyList.map((c) => {
                   const active = c.code === currency;
@@ -191,7 +167,7 @@ export const Header: React.FC = () => {
                         setCurrency(c.code);
                         setCurrencyMenuOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2 text-start text-xs transition-colors ${
+                      className={`w-full flex items-center justify-between px-3.5 py-2 text-left text-xs transition-colors ${
                         active
                           ? "bg-[#5B1F26]/[0.06] text-[#5B1F26] font-medium"
                           : "text-[#1E1A17] hover:bg-[#FAF7F2]"
@@ -214,22 +190,22 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="grid h-10 w-10 place-items-center text-[#1E1A17] hover:text-[#5B1F26] transition-colors"
+            className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center text-[#1E1A17] hover:text-[#5B1F26] transition-colors"
             aria-label={t.nav.searchLabel}
           >
-            <Search className="h-[18px] w-[18px] stroke-[1.5]" />
+            <Search className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] stroke-[1.5]" />
           </button>
 
           <button
             type="button"
             onClick={() => setBagOpen(true)}
-            className="relative grid h-10 w-10 place-items-center text-[#1E1A17] hover:text-[#5B1F26] transition-colors"
+            className="relative grid h-9 w-9 sm:h-10 sm:w-10 place-items-center text-[#1E1A17] hover:text-[#5B1F26] transition-colors"
             aria-label={t.nav.bagLabel}
           >
-            <ShoppingBag className="h-[18px] w-[18px] stroke-[1.5]" />
+            <ShoppingBag className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] stroke-[1.5]" />
             <span
               data-testid="bag-count"
-              className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#5B1F26] text-[#FAF7F2] text-[10px] font-medium grid place-items-center"
+              className="absolute top-0.5 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-[#5B1F26] text-[#FAF7F2] text-[10px] font-medium grid place-items-center"
             >
               {bagCount}
             </span>
@@ -238,7 +214,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenu((v) => !v)}
-            className="lg:hidden grid h-10 w-10 place-items-center text-[#1E1A17]"
+            className="lg:hidden grid h-9 w-9 place-items-center text-[#1E1A17]"
             aria-label={mobileMenu ? (locale === "ar" ? "إغلاق القائمة" : "Close Menu") : t.nav.menuLabel}
             aria-expanded={mobileMenu}
           >
@@ -247,7 +223,7 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer rendered via Portal so header backdrop-filter never clips fixed positioning */}
+      {/* Fullscreen Portal Mobile Menu */}
       {mobileMenu &&
         typeof document !== "undefined" &&
         createPortal(
@@ -259,7 +235,7 @@ export const Header: React.FC = () => {
           >
             <div>
               <div className="flex items-center justify-between border-b border-[#E0D7C9] pb-4 mb-6">
-                <span className="font-serif text-2xl tracking-[0.26em]">HURUFÉ</span>
+                <span className="font-serif text-2xl tracking-[0.3em]">HURUFÉ</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenu(false)}

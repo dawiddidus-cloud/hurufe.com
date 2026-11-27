@@ -53,7 +53,7 @@ export const ContactConcierge: React.FC = () => {
   return (
     <section
       id="contact"
-      className="bg-[#FAF7F2] text-[#1E1A17] py-20 sm:py-28 border-t border-[#E0D7C9]"
+      className="bg-[#FAF7F2] text-[#1E1A17] py-24 sm:py-32 border-t border-[#E0D7C9]"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5 space-y-6">

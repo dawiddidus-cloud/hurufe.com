@@ -157,7 +157,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+    // Keep page layout direction strictly LTR; Arabic script ligatures are isolated locally via dir="rtl"
+    document.documentElement.dir = "ltr";
   }, [locale]);
 
   useEffect(() => {
