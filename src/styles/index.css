@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-alabaster: #FAF7F2;
+  --color-travertine: #F1EAE0;
+  --color-cream: #FFFDF9;
+  --color-oxblood: #5B1F26;
+  --color-oxblood-deep: #421419;
+  --color-brass: #85663E;
+  --color-ink: #1E1A17;
+  --color-ink-muted: #5F574F;
+  --color-hairline: #E0D7C9;
+  --color-espresso: #1A1514;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-arabic-naskh: "Amiri", "Noto Naskh Arabic", serif;
+  --font-arabic-ruqaa: "Aref Ruqaa", "Amiri", serif;
+  --font-arabic-kufi: "Reem Kufi", "Amiri", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #FAF7F2;
+    color: #1E1A17;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FAF7F2;
+    color: #1E1A17;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 300;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5B1F26;
+    outline-offset: 3px;
+  }
+
+  /* Critical: never apply letter-spacing to Arabic script or cursive ligatures break */
+  [dir="rtl"],
+  [lang="ar"],
+  .arabic-script {
+    letter-spacing: 0 !important;
+    word-spacing: normal;
+  }
+}
+
+/* Editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4C8B8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5B1F26;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
