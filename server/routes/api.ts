@@ -191,36 +191,45 @@ export function createApiRouter(
         });
       }
 
-      const session = await stripe.checkout.sessions.create({
-        mode: "payment",
-        customer_email: customer.email,
-        client_reference_id: orderRef,
-        metadata: {
-          order_ref: orderRef,
-          arabic_names: priced.pricedItems.map((i) => i.arabicName).join(" | ").slice(0, 450),
-        },
-        line_items: lineItems,
-        success_url: `${origin}/?order=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(
-          lookupToken
-        )}&checkout=success`,
-        cancel_url: `${origin}/?order=${encodeURIComponent(orderRef)}&checkout=cancelled`,
-      });
+      try {
+        const session = await stripe.checkout.sessions.create({
+          mode: "payment",
+          customer_email: customer.email,
+          client_reference_id: orderRef,
+          metadata: {
+            order_ref: orderRef,
+            arabic_names: priced.pricedItems.map((i) => i.arabicName).join(" | ").slice(0, 450),
+          },
+          line_items: lineItems,
+          success_url: `${origin}/?order=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(
+            lookupToken
+          )}&checkout=success`,
+          cancel_url: `${origin}/?order=${encodeURIComponent(orderRef)}&checkout=cancelled`,
+        });
 
-      db.attachStripeSession(orderRef, session.id);
+        db.attachStripeSession(orderRef, session.id);
 
-      res.status(201).json({
-        mode: "stripe_checkout",
-        orderRef,
-        lookupToken,
-        redirectUrl: session.url,
-        totals: {
-          subtotalHalalas: priced.subtotalHalalas,
-          shippingHalalas: priced.shippingHalalas,
-          totalHalalas: priced.totalHalalas,
-          currency: SIGNATURE_PRODUCT.currency,
-        },
-      });
-      return;
+        res.status(201).json({
+          mode: "stripe_checkout",
+          orderRef,
+          lookupToken,
+          redirectUrl: session.url,
+          totals: {
+            subtotalHalalas: priced.subtotalHalalas,
+            shippingHalalas: priced.shippingHalalas,
+            totalHalalas: priced.totalHalalas,
+            currency: SIGNATURE_PRODUCT.currency,
+          },
+        });
+        return;
+      } catch (err) {
+        const stripeMsg = err instanceof Error ? err.message : "Stripe checkout session failed.";
+        console.error("STRIPE_CHECKOUT_ERROR:", stripeMsg);
+        res.status(502).json({
+          error: `Payment gateway error: ${stripeMsg}`,
+        });
+        return;
+      }
     }
 
     if (cfg.STRIPE_PAYMENT_LINK_URL && priced.pricedItems.length === 1 && priced.pricedItems[0].quantity === 1) {
