@@ -9,14 +9,14 @@ export interface CatalogProduct {
 }
 
 export interface FinishOption {
-  id: "gold_18k_vermeil" | "rose_18k_vermeil" | "sterling_925";
+  id: "gold_18k_vermeil" | "sterling_925";
   labelEn: string;
   labelAr: string;
   surchargeHalalas: number;
 }
 
 export interface ScriptOption {
-  id: "naskh" | "ruqaa" | "kufi";
+  id: "naskh";
   labelEn: string;
   labelAr: string;
   surchargeHalalas: number;
@@ -46,12 +46,6 @@ export const FINISH_OPTIONS: Record<FinishOption["id"], FinishOption> = {
     labelAr: "ذهب فيرميل عيار ١٨",
     surchargeHalalas: 0,
   },
-  rose_18k_vermeil: {
-    id: "rose_18k_vermeil",
-    labelEn: "18K Rose Gold Vermeil",
-    labelAr: "ذهب وردي عيار ١٨",
-    surchargeHalalas: 0,
-  },
   sterling_925: {
     id: "sterling_925",
     labelEn: "925 Sterling Silver",
@@ -65,18 +59,6 @@ export const SCRIPT_OPTIONS: Record<ScriptOption["id"], ScriptOption> = {
     id: "naskh",
     labelEn: "Classic Naskh",
     labelAr: "خط النسخ الكلاسيكي",
-    surchargeHalalas: 0,
-  },
-  ruqaa: {
-    id: "ruqaa",
-    labelEn: "Artisanal Ruqaa",
-    labelAr: "خط الرقعة اليدوي",
-    surchargeHalalas: 0,
-  },
-  kufi: {
-    id: "kufi",
-    labelEn: "Architectural Kufi",
-    labelAr: "الخط الكوفي الهندسي",
     surchargeHalalas: 0,
   },
 };

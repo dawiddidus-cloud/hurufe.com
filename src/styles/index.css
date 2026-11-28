@@ -15,8 +15,6 @@
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-arabic-naskh: "Amiri", "Noto Naskh Arabic", serif;
-  --font-arabic-ruqaa: "Aref Ruqaa", "Amiri", serif;
-  --font-arabic-kufi: "Reem Kufi", "Amiri", sans-serif;
 }
 
 @layer base {

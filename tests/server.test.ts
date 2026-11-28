@@ -129,7 +129,7 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
           {
             productId: "signature-arabic-name-necklace",
             arabicName: "نور",
-            script: "ruqaa",
+            script: "naskh",
             finish: "gold_18k_vermeil",
             chain: "50cm",
             quantity: 1,
@@ -163,6 +163,40 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
     expect(auth.status).toBe(200);
     expect(auth.body.orderRef).toBe(validOrder.body.orderRef);
     expect(auth.body.totalHalalas).toBe(6899);
+
+    const removedFinish = await request(app)
+      .post("/api/checkout/session")
+      .set("X-Requested-With", "HURUFE-Storefront")
+      .set("Origin", "https://hurufe.com")
+      .send({
+        locale: "en",
+        customer: {
+          email: "nora@example.com",
+          firstName: "Nora",
+          lastName: "Al Saud",
+          addressLine1: "King Fahd Rd 12",
+          city: "Riyadh",
+          postalCode: "11564",
+          country: "Saudi Arabia",
+          phone: "+966500000001",
+        },
+        consents: {
+          termsAccepted: true,
+          bespokePolicyAccepted: true,
+        },
+        items: [
+          {
+            productId: "signature-arabic-name-necklace",
+            arabicName: "نور",
+            script: "ruqaa",
+            finish: "rose_18k_vermeil",
+            chain: "45cm",
+            quantity: 1,
+            spellingConfirmed: true,
+          },
+        ],
+      });
+    expect(removedFinish.status).toBe(400);
   });
 
   it("handles contact form validation, honeypot rejection, and persistence", async () => {
@@ -187,7 +221,7 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
         name: "Layla",
         email: "layla@example.com",
         inquiryType: "spelling_check",
-        message: "Could you verify how Layla is best written in Ruqaa script?",
+        message: "Could you verify how Layla is best written in Classic Naskh script?",
         website: "",
       });
     expect(ok.status).toBe(201);

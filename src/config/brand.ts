@@ -1,7 +1,7 @@
 export type Locale = "en" | "ar";
 export type CurrencyCode = "SAR" | "AED" | "USD" | "EUR" | "GBP";
-export type FinishId = "gold_18k_vermeil" | "rose_18k_vermeil" | "sterling_925";
-export type ScriptId = "naskh" | "ruqaa" | "kufi";
+export type FinishId = "gold_18k_vermeil" | "sterling_925";
+export type ScriptId = "naskh";
 export type ChainId = "40cm" | "45cm" | "50cm";
 
 export interface CurrencyConfig {
@@ -48,16 +48,6 @@ export const FINISHES: FinishMeta[] = [
     metalSpecAr: "طلاء ذهب أصفر عيار ١٨ بسماكة ٢.٥ ميكرون فوق فضة ٩٢٥ خالصة",
   },
   {
-    id: "rose_18k_vermeil",
-    surchargeSar: 0,
-    swatchGradient: "linear-gradient(135deg, #F4D2C7 0%, #D19784 50%, #8A5848 100%)",
-    svgStops: ["#F7DDD3", "#DBA18E", "#B87865", "#764638"],
-    labelEn: "18K Rose Gold Vermeil",
-    labelAr: "ذهب وردي عيار ١٨",
-    metalSpecEn: "2.5-micron 18K rose gold over solid 925 sterling silver",
-    metalSpecAr: "طلاء ذهب وردي عيار ١٨ بسماكة ٢.٥ ميكرون فوق فضة ٩٢٥ خالصة",
-  },
-  {
     id: "sterling_925",
     surchargeSar: 0,
     swatchGradient: "linear-gradient(135deg, #FFFFFF 0%, #D0D2D6 48%, #7C8087 100%)",
@@ -86,22 +76,6 @@ export const SCRIPTS: ScriptMeta[] = [
     labelAr: "خط النسخ الكلاسيكي",
     noteEn: "Balanced classical poise with fluid ligatures",
     noteAr: "توازن كلاسيكي رفيع وانسيابية ناعمة",
-  },
-  {
-    id: "ruqaa",
-    fontFamily: '"Aref Ruqaa", serif',
-    labelEn: "Artisanal Ruqaa",
-    labelAr: "خط الرقعة اليدوي",
-    noteEn: "Expressive calligraphic sweep inspired by reed-pen manuscripts",
-    noteAr: "انحناءات فنية مستلهمة من المخطوطات اليدوية",
-  },
-  {
-    id: "kufi",
-    fontFamily: '"Reem Kufi", sans-serif',
-    labelEn: "Architectural Kufi",
-    labelAr: "الخط الكوفي الهندسي",
-    noteEn: "Clean geometric symmetry for modern minimalism",
-    noteAr: "هندسة معمارية واضحة لإطلالة عصرية",
   },
 ];
 

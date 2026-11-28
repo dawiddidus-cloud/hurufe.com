@@ -5,10 +5,8 @@ import {
   CHAINS,
   FINISHES,
   INSPIRATION_NAMES,
-  SCRIPTS,
   type ChainId,
   type FinishId,
-  type ScriptId,
 } from "../config/brand";
 import { computeUnitPriceSar, useStore } from "../context/StoreContext";
 import { ARABIC_KEYBOARD_ROWS, isValidArabicName } from "../lib/arabic";
@@ -27,7 +25,6 @@ export const AtelierStudio: React.FC = () => {
   } = useStore();
 
   const [name, setName] = useState(atelierPresetName || "نور");
-  const [scriptId, setScriptId] = useState<ScriptId>("naskh");
   const [finishId, setFinishId] = useState<FinishId>("gold_18k_vermeil");
   const [chainId, setChainId] = useState<ChainId>("45cm");
   const [quantity, setQuantity] = useState(1);
@@ -66,7 +63,7 @@ export const AtelierStudio: React.FC = () => {
     }
     addToBag({
       arabicName: name.trim().replace(/\s+/g, " "),
-      script: scriptId,
+      script: "naskh",
       finish: finishId,
       chain: chainId,
       quantity,
@@ -108,7 +105,7 @@ export const AtelierStudio: React.FC = () => {
           <div className="lg:col-span-6 lg:sticky lg:top-28">
             <PendantPreview
               arabicName={name}
-              scriptId={scriptId}
+              scriptId="naskh"
               finishId={finishId}
               chainId={chainId}
               locale={locale}
@@ -246,8 +243,8 @@ export const AtelierStudio: React.FC = () => {
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5F574F]">
                 <span>
                   {locale === "ar"
-                    ? "لا نعتمد الترجمة الآلية لضمان أصالة الاسم."
-                    : "Names are never auto-translated."}
+                    ? "لا نعتمد الترجمة الآلية لضمان أصالة الاسم · خط النسخ الكلاسيكي."
+                    : "Names are never auto-translated · Crafted in Classic Naskh."}
                 </span>
                 <a
                   href="#contact"
@@ -259,49 +256,12 @@ export const AtelierStudio: React.FC = () => {
               </div>
             </div>
 
-            {/* 02 · Calligraphy Script */}
+            {/* 02 · Precious Metal */}
             <fieldset className="py-7">
               <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
-                02 · {t.atelier.scriptLabel}
+                02 · {t.atelier.finishLabel}
               </legend>
-              <div className="grid grid-cols-3 gap-2.5">
-                {SCRIPTS.map((s) => {
-                  const active = s.id === scriptId;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setScriptId(s.id)}
-                      aria-pressed={active}
-                      className={`py-3.5 px-3 border text-center transition-all ${
-                        active
-                          ? "border-[#5B1F26] bg-[#5B1F26]/[0.05] ring-1 ring-[#5B1F26]"
-                          : "border-[#DFD5C5] bg-[#FAF7F2] hover:border-[#B6A58F]"
-                      }`}
-                    >
-                      <div
-                        className="arabic-script text-2xl text-[#5B1F26] mb-1.5 truncate"
-                        style={{ fontFamily: s.fontFamily }}
-                        dir="rtl"
-                        lang="ar"
-                      >
-                        {name.trim() || "نور"}
-                      </div>
-                      <div className="text-xs font-medium text-[#1E1A17]">
-                        {locale === "ar" ? s.labelAr : s.labelEn}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            {/* 03 · Precious Metal */}
-            <fieldset className="py-7">
-              <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
-                03 · {t.atelier.finishLabel}
-              </legend>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {FINISHES.map((f) => {
                   const active = f.id === finishId;
                   return (
@@ -310,7 +270,7 @@ export const AtelierStudio: React.FC = () => {
                       type="button"
                       onClick={() => setFinishId(f.id)}
                       aria-pressed={active}
-                      className={`p-3 border text-start transition-all flex items-start gap-2.5 ${
+                      className={`p-3.5 border text-start transition-all flex items-start gap-3 ${
                         active
                           ? "border-[#5B1F26] bg-[#5B1F26]/[0.05] ring-1 ring-[#5B1F26]"
                           : "border-[#DFD5C5] bg-[#FAF7F2] hover:border-[#B6A58F]"
@@ -334,11 +294,11 @@ export const AtelierStudio: React.FC = () => {
               </div>
             </fieldset>
 
-            {/* 04 · Chain Length & Reservation */}
+            {/* 03 · Chain Length & Reservation */}
             <div className="pt-7 space-y-6">
               <fieldset>
                 <legend className="text-xs uppercase tracking-[0.2em] text-[#85663E] font-medium mb-3.5">
-                  04 · {t.atelier.chainLabel}
+                  03 · {t.atelier.chainLabel}
                 </legend>
                 <div className="grid grid-cols-3 gap-2.5">
                   {CHAINS.map((c) => {

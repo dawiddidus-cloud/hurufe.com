@@ -31,7 +31,7 @@ export const COPY = {
       specsTitle: "Materials & Craftsmanship",
       specs: [
         ["Base Metal", "Solid 925 Sterling Silver core (hallmarked, nickel- & lead-free)"],
-        ["Gold Finish", "2.5-micron 18K Yellow or Rose Gold Vermeil (5x thicker than standard plating)"],
+        ["Gold Finish", "2.5-micron 18K Yellow Gold Vermeil (5x thicker than standard plating)"],
         ["Chain", "1.3 mm diamond-cut fine cable chain with precision spring-ring clasp & 3 cm extender"],
         ["Pendant Scale", "Approx. 18–36 mm width (proportioned to character count) × 1.1 mm thickness"],
       ],
@@ -54,7 +54,7 @@ export const COPY = {
       eyebrow: "Live Personalization Studio",
       title: "Craft Your Signature",
       subtitle:
-        "Preview your chosen Arabic name in real time across three classical and architectural calligraphy scripts, three precious metal finishes, and three neckline drops.",
+        "Preview your chosen Arabic name in Classic Naskh across 18K Gold Vermeil or 925 Sterling Silver and three chain lengths.",
       inputLabel: "Arabic Name Engraving",
       inputPlaceholder: "اكتب الاسم بالعربية (مثال: نور)",
       keyboardToggle: "Arabic Keyboard",
@@ -63,7 +63,7 @@ export const COPY = {
         "We never auto-translate names so your cultural spelling remains authentic. Unsure of the exact Arabic orthography? Request a complimentary calligraphy check via our Concierge.",
       askConciergeBtn: "Verify spelling with Concierge",
       confirmSpellingLabel:
-        "I confirm this exact Arabic spelling, character order, and script style for custom fabrication.",
+        "I confirm this exact Arabic spelling and character order for custom fabrication.",
       scriptLabel: "Calligraphy Script",
       finishLabel: "Precious Finish",
       chainLabel: "Chain Length",
@@ -176,7 +176,7 @@ export const COPY = {
     footer: {
       tagline: "Your name. Sculpted in gold.",
       newsletterTitle: "Letters Worth Remembering",
-      newsletterDesc: "Private previews of new calligraphy scripts and seasonal editions. No spam.",
+      newsletterDesc: "Private previews of new editions and seasonal releases. No spam.",
       newsletterPlaceholder: "Enter your email address",
       newsletterConsent: "I agree to receive Atelier dispatches per the Privacy Policy.",
       subscribeBtn: "Join",
@@ -263,7 +263,7 @@ export const COPY = {
       specsTitle: "الخامات والمواصفات",
       specs: [
         ["المعدن الأساسي", "فضة إسترلينية خالصة عيار ٩٢٥ مختومة وخالية من النيكل"],
-        ["الطلاء الذهبي", "طلاء فيرميل ذهب أصفر أو وردي عيار ١٨ بسماكة ٢.٥ ميكرون"],
+        ["الطلاء الذهبي", "طلاء فيرميل ذهب أصفر عيار ١٨ بسماكة ٢.٥ ميكرون"],
         ["السلسلة", "سلسلة كابل دقيقة مقطوعة بالألماس بسماكة ١.٣ مم مع حلقة إطالة ٣ سم"],
         ["أبعاد التعليقة", "عرض تقريبي ١٨–٣٦ مم حسب طول الاسم وبسماكة ١.١ مم"],
       ],
@@ -282,7 +282,7 @@ export const COPY = {
       eyebrow: "استوديو التخصيص المباشر",
       title: "صمّم توقيعك الخاص",
       subtitle:
-        "عاين اسمك العربي مباشرة بثلاثة خطوط عربية أصيلة، وثلاثة معادن ثمينة، وثلاثة أطوال للسلسلة.",
+        "عاين اسمك العربي مباشرة بخط النسخ الكلاسيكي، في الذهب عيار ١٨ أو الفضة الإسترلينية ٩٢٥، وثلاثة أطوال للسلسلة.",
       inputLabel: "الاسم العربي المنقوش",
       inputPlaceholder: "اكتب الاسم بالعربية (مثال: نور)",
       keyboardToggle: "لوحة المفاتيح العربية",
@@ -291,7 +291,7 @@ export const COPY = {
         "لا نعتمد الترجمة الآلية لضمان أصالة الرسم العربي. لست متأكداً من الإملاء الصحيح؟ تواصل معنا للتحقق مجاناً قبل الشراء.",
       askConciergeBtn: "تحقق من الإملاء مع المستشار",
       confirmSpellingLabel:
-        "أؤكد صحة الإملاء العربي وترتيب الحروف ونوع الخط المختار للتصنيع الخاص.",
+        "أؤكد صحة الإملاء العربي وترتيب الحروف للتصنيع الخاص.",
       scriptLabel: "نمط الخط العربي",
       finishLabel: "لون المعدن",
       chainLabel: "طول السلسلة",
@@ -403,7 +403,7 @@ export const COPY = {
     footer: {
       tagline: "اسمكِ، منحوتٌ بالذهب.",
       newsletterTitle: "رسائل تستحق البقاء",
-      newsletterDesc: "إشعارات خاصة بالخطوط الجديدة والإصدارات المحدودة فقط.",
+      newsletterDesc: "إشعارات خاصة بالإصدارات الجديدة والمحدودة فقط.",
       newsletterPlaceholder: "أدخل بريدك الإلكتروني",
       newsletterConsent: "أوافق على استلام رسائل الدار وفق سياسة الخصوصية.",
       subscribeBtn: "اشتراك",

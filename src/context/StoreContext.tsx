@@ -128,7 +128,22 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const raw = localStorage.getItem(CART_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) => {
+            const finish: FinishId =
+              item.finish === "sterling_925" ? "sterling_925" : "gold_18k_vermeil";
+            const chain: ChainId =
+              item.chain === "40cm" || item.chain === "50cm" ? item.chain : "45cm";
+            return {
+              ...item,
+              script: "naskh" as const,
+              finish,
+              chain,
+              unitPriceSar: computeUnitPriceSar(finish, chain),
+              key: `${item.arabicName}__naskh__${finish}__${chain}`,
+            };
+          });
+        }
       }
     } catch {
       // ignore

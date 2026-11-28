@@ -15,8 +15,8 @@ import {
 const checkoutItemSchema = z.object({
   productId: z.string().min(1).max(64),
   arabicName: z.string().min(2).max(20),
-  script: z.enum(["naskh", "ruqaa", "kufi"]),
-  finish: z.enum(["gold_18k_vermeil", "rose_18k_vermeil", "sterling_925"]),
+  script: z.literal("naskh").default("naskh"),
+  finish: z.enum(["gold_18k_vermeil", "sterling_925"]),
   chain: z.enum(["40cm", "45cm", "50cm"]),
   quantity: z.number().int().min(1).max(10),
   spellingConfirmed: z.literal(true),
