@@ -47,7 +47,14 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
   const isVercel = merged.VERCEL === "1";
   const vercelHost = merged.VERCEL_PROJECT_PRODUCTION_URL || merged.VERCEL_URL;
   const fallbackOrigin = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
-  const rawDbPath = parsed.data.DB_PATH || (isVercel ? "/tmp/hurufe.sqlite" : "./data/hurufe.sqlite");
+  // On Vercel the filesystem is read-only except /tmp, so always ignore any DB_PATH copied from a local .env
+  const rawDbPath = isVercel
+    ? "/tmp/hurufe.sqlite"
+    : parsed.data.DB_PATH || "./data/hurufe.sqlite";
+  // Never let a localhost APP_ORIGIN copied from a local .env break Stripe return URLs in production
+  const envOrigin = parsed.data.APP_ORIGIN;
+  const originIsLocal = !!envOrigin && /localhost|127\.0\.0\.1/.test(envOrigin);
+  const resolvedOrigin = envOrigin && !(isVercel && originIsLocal) ? envOrigin : fallbackOrigin;
 
   const resolvedDbPath =
     rawDbPath === ":memory:" || path.isAbsolute(rawDbPath)
@@ -56,7 +63,7 @@ export function loadConfig(overrides: Partial<Record<string, string>> = {}): App
 
   return {
     ...parsed.data,
-    APP_ORIGIN: parsed.data.APP_ORIGIN || fallbackOrigin,
+    APP_ORIGIN: resolvedOrigin,
     DB_PATH: resolvedDbPath,
   };
 }

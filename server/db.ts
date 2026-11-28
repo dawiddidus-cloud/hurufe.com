@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 export type OrderStatus = "pending_payment" | "reserved" | "paid" | "cancelled" | "failed";
@@ -34,10 +35,16 @@ export class StoreDatabase {
 
   constructor(dbPath: string, ipSalt: string) {
     this.ipSalt = ipSalt;
-    if (dbPath !== ":memory:") {
-      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    let resolved = dbPath;
+    if (resolved !== ":memory:") {
+      try {
+        fs.mkdirSync(path.dirname(resolved), { recursive: true });
+      } catch {
+        // Read-only filesystem (e.g. serverless): fall back to the writable temp directory
+        resolved = path.join(os.tmpdir(), "hurufe.sqlite");
+      }
     }
-    this.db = new DatabaseSync(dbPath);
+    this.db = new DatabaseSync(resolved);
     this.db.exec("PRAGMA journal_mode = WAL;");
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.migrate();
