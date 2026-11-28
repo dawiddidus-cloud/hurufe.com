@@ -1,5 +1,5 @@
-import { loadConfig } from "./config.ts";
-import { createApp } from "./app.ts";
+import { loadConfig } from "./config";
+import { createApp } from "./app";
 
 const cfg = loadConfig();
 const { app, db } = createApp(cfg);
