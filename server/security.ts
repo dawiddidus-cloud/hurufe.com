@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import type { AppConfig } from "./config";
+import type { AppConfig } from "./config.js";
 
 export function createSecurityHeaders(cfg: AppConfig): RequestHandler {
   const isProd = cfg.NODE_ENV === "production";

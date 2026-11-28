@@ -2,15 +2,15 @@ import { Router } from "express";
 import crypto from "node:crypto";
 import Stripe from "stripe";
 import { z } from "zod";
-import type { AppConfig } from "../config";
-import type { StoreDatabase } from "../db";
+import type { AppConfig } from "../config.js";
+import type { StoreDatabase } from "../db.js";
 import {
   CHAIN_OPTIONS,
   FINISH_OPTIONS,
   SCRIPT_OPTIONS,
   SIGNATURE_PRODUCT,
   priceOrderItems,
-} from "../catalog";
+} from "../catalog.js";
 
 const checkoutItemSchema = z.object({
   productId: z.string().min(1).max(64),

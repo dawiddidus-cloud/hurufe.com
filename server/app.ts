@@ -2,16 +2,16 @@ import express from "express";
 import compression from "compression";
 import path from "node:path";
 import fs from "node:fs";
-import type { AppConfig } from "./config";
-import { StoreDatabase } from "./db";
+import type { AppConfig } from "./config.js";
+import { StoreDatabase } from "./db.js";
 import {
   createOriginGuard,
   createPermissionsPolicy,
   createRateLimiters,
   createSecurityHeaders,
-} from "./security";
-import { createStripeWebhookHandler } from "./routes/webhooks";
-import { createApiRouter } from "./routes/api";
+} from "./security.js";
+import { createStripeWebhookHandler } from "./routes/webhooks.js";
+import { createApiRouter } from "./routes/api.js";
 
 export function createApp(cfg: AppConfig, dbInstance?: StoreDatabase) {
   const app = express();

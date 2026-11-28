@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import Stripe from "stripe";
-import type { AppConfig } from "../config";
-import type { StoreDatabase } from "../db";
+import type { AppConfig } from "../config.js";
+import type { StoreDatabase } from "../db.js";
 
 export function createStripeWebhookHandler(cfg: AppConfig, db: StoreDatabase) {
   const stripe = cfg.STRIPE_SECRET_KEY ? new Stripe(cfg.STRIPE_SECRET_KEY) : null;
