@@ -7,7 +7,7 @@ Before pointing `hurufe.com` DNS to production and accepting live payments, comp
    - `LEGAL_CR_NUMBER` — Commercial Registration (CR) / company number
    - `LEGAL_VAT_NUMBER` — Tax / VAT registration number (or `"Not VAT Registered"` if below threshold)
    - `LEGAL_ADDRESS` — Registered physical business street address
-   - `SUPPORT_EMAIL` — Monitored customer & privacy email (e.g. `concierge@hurufe.com`)
+   - `SUPPORT_EMAIL` — Monitored customer & privacy email (`dawiddidus@gmail.com`)
 
 2. **Cryptographic & Domain Variables**:
    - `APP_ORIGIN=https://hurufe.com`
@@ -16,7 +16,7 @@ Before pointing `hurufe.com` DNS to production and accepting live payments, comp
 3. **Stripe Payment Integration**:
    - Set `STRIPE_SECRET_KEY=sk_live_...` and `STRIPE_WEBHOOK_SECRET=whsec_...`
    - Register webhook endpoint `https://hurufe.com/api/webhooks/stripe` in Stripe Dashboard listening to `checkout.session.completed`, `checkout.session.expired`, and `payment_intent.payment_failed`.
-   - Confirm SKU price (`189.00 SAR` base, `169.00 SAR` Sterling Silver, `+15.00 SAR` 50cm chain) matches your accounting & shipping rate table in `server/catalog.ts`.
+   - Confirm SKU price (`39.99 SAR` across all finishes and chain lengths) matches your accounting & shipping rate table in `server/catalog.ts`.
 
 4. **Email Notifications (Optional Enhancement)**:
    - Contact inquiries, newsletter subscriptions, and orders are persisted safely in SQLite (`DB_PATH`). Connect an SMTP/Resend transactional relay in `server/routes/api.ts` if you want instant email dispatches on order confirmation and contact forms.

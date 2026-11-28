@@ -23,7 +23,7 @@ export const LegalModal: React.FC = () => {
       crNumber: "Commercial Registration Pending Issuance",
       vatNumber: "VAT Registration Pending Issuance",
       address: "Olaya District, Riyadh, Kingdom of Saudi Arabia",
-      supportEmail: "concierge@hurufe.com",
+      supportEmail: "dawiddidus@gmail.com",
     }
   );
 

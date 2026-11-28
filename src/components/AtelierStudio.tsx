@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Check, Delete, Keyboard, MessageCircle, Minus, Plus, RotateCcw } from "lucide-react";
 import {
+  BASE_PRICE_SAR,
   CHAINS,
   FINISHES,
   INSPIRATION_NAMES,
@@ -324,7 +325,7 @@ export const AtelierStudio: React.FC = () => {
                           {locale === "ar" ? f.labelAr : f.labelEn}
                         </div>
                         <div className="text-[11px] text-[#5F574F] mt-0.5">
-                          {f.surchargeSar < 0 ? formatPrice(169) : formatPrice(189)}
+                          {formatPrice(BASE_PRICE_SAR + f.surchargeSar)}
                         </div>
                       </div>
                     </button>

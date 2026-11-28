@@ -32,7 +32,7 @@ export interface ChainOption {
 export const SIGNATURE_PRODUCT: CatalogProduct = {
   id: "signature-arabic-name-necklace",
   title: "The Signature Arabic Name Necklace",
-  basePriceHalalas: 18900, // 189.00 SAR
+  basePriceHalalas: 3999, // 39.99 SAR
   currency: "SAR",
   available: true,
   freeShippingThresholdHalalas: 35000, // Free shipping over 350.00 SAR
@@ -56,7 +56,7 @@ export const FINISH_OPTIONS: Record<FinishOption["id"], FinishOption> = {
     id: "sterling_925",
     labelEn: "925 Sterling Silver",
     labelAr: "فضة إسترلينية ٩٢٥",
-    surchargeHalalas: -2000, // 169.00 SAR
+    surchargeHalalas: 0,
   },
 };
 
@@ -98,7 +98,7 @@ export const CHAIN_OPTIONS: Record<ChainOption["id"], ChainOption> = {
     id: "50cm",
     labelEn: "50 cm (Layered)",
     labelAr: "٥٠ سم (الطويل)",
-    surchargeHalalas: 1500, // +15.00 SAR
+    surchargeHalalas: 0,
   },
 };
 

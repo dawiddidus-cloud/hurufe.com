@@ -21,7 +21,7 @@ export const CURRENCIES: Record<CurrencyCode, CurrencyConfig> = {
 };
 
 export const PRODUCT_SKU = "signature-arabic-name-necklace";
-export const BASE_PRICE_SAR = 189;
+export const BASE_PRICE_SAR = 39.99;
 export const FREE_SHIPPING_THRESHOLD_SAR = 350;
 export const STANDARD_SHIPPING_SAR = 29;
 
@@ -59,7 +59,7 @@ export const FINISHES: FinishMeta[] = [
   },
   {
     id: "sterling_925",
-    surchargeSar: -20,
+    surchargeSar: 0,
     swatchGradient: "linear-gradient(135deg, #FFFFFF 0%, #D0D2D6 48%, #7C8087 100%)",
     svgStops: ["#FFFFFF", "#E2E4E8", "#AFB4BC", "#636870"],
     labelEn: "925 Sterling Silver",
@@ -136,7 +136,7 @@ export const CHAINS: ChainMeta[] = [
   },
   {
     id: "50cm",
-    surchargeSar: 15,
+    surchargeSar: 0,
     labelEn: "50 cm",
     labelAr: "٥٠ سم",
     dropPx: 112,

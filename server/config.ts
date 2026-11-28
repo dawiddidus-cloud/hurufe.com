@@ -15,8 +15,8 @@ const envSchema = z.object({
   LEGAL_CR_NUMBER: z.string().default("Commercial Registration Pending Issuance"),
   LEGAL_VAT_NUMBER: z.string().default("VAT Registration Pending Issuance"),
   LEGAL_ADDRESS: z.string().default("Olaya District, Riyadh, Kingdom of Saudi Arabia"),
-  SUPPORT_EMAIL: z.string().email().default("concierge@hurufe.com"),
-  INSTAGRAM_URL: z.string().default("https://instagram.com/hurufe"),
+  SUPPORT_EMAIL: z.string().email().default("dawiddidus@gmail.com"),
+  INSTAGRAM_URL: z.string().default("https://instagram.com/hurufe.jewellery"),
 });
 
 export interface AppConfig {

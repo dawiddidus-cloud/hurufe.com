@@ -16,8 +16,8 @@ export const ContactConcierge: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
-  const supportEmail = serverConfig?.legal.supportEmail || "concierge@hurufe.com";
-  const instagramUrl = serverConfig?.legal.instagramUrl || "https://instagram.com/hurufe";
+  const supportEmail = serverConfig?.legal.supportEmail || "dawiddidus@gmail.com";
+  const instagramUrl = serverConfig?.legal.instagramUrl || "https://instagram.com/hurufe.jewellery";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +91,7 @@ export const ContactConcierge: React.FC = () => {
                 rel="noopener noreferrer"
                 className="text-[#5B1F26] font-medium hover:underline underline-offset-4"
               >
-                Instagram · @hurufe
+                Instagram · @hurufe.jewellery
               </a>
             </div>
           </div>

@@ -143,10 +143,10 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
     expect(validOrder.status).toBe(201);
     expect(validOrder.body.orderRef).toMatch(/^HRF-[A-F0-9]{8}$/);
     expect(validOrder.body.lookupToken).toBeTruthy();
-    // 189.00 SAR + 15.00 SAR (50cm) + 29.00 SAR shipping = 233.00 SAR (23300 halalas)
-    expect(validOrder.body.totals.subtotalHalalas).toBe(20400);
+    // 39.99 SAR + 29.00 SAR shipping = 68.99 SAR (6899 halalas)
+    expect(validOrder.body.totals.subtotalHalalas).toBe(3999);
     expect(validOrder.body.totals.shippingHalalas).toBe(2900);
-    expect(validOrder.body.totals.totalHalalas).toBe(23300);
+    expect(validOrder.body.totals.totalHalalas).toBe(6899);
 
     // IDOR protection on GET /api/orders/:orderRef
     const unauth = await request(app).get(`/api/orders/${validOrder.body.orderRef}`);
@@ -162,7 +162,7 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
     );
     expect(auth.status).toBe(200);
     expect(auth.body.orderRef).toBe(validOrder.body.orderRef);
-    expect(auth.body.totalHalalas).toBe(23300);
+    expect(auth.body.totalHalalas).toBe(6899);
   });
 
   it("handles contact form validation, honeypot rejection, and persistence", async () => {
