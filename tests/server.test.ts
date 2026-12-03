@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import Stripe from "stripe";
 import request from "supertest";
 import { loadConfig } from "../server/config.ts";
 import { createApp } from "../server/app.ts";
@@ -275,5 +276,107 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
         policyVersion: "2026-11-27",
       });
     expect(consentRes.status).toBe(201);
+  });
+
+  it("verifies Stripe webhook signatures and updates order status for completed and failed payments", async () => {
+    const webhookSecret = "whsec_test_secret_for_vitest";
+    const stripeCfg = loadConfig({
+      NODE_ENV: "test",
+      PORT: "3456",
+      APP_ORIGIN: "https://www.hurufe.com",
+      DB_PATH: ":memory:",
+      IP_HASH_SALT: "test-salt-1234567890",
+      STRIPE_SECRET_KEY: "sk_test_dummy_key_for_webhook_construct",
+      STRIPE_WEBHOOK_SECRET: webhookSecret,
+    });
+    const built = createApp(stripeCfg);
+    const stripeClient = new Stripe("sk_test_dummy_key_for_webhook_construct");
+
+    try {
+      built.db.createOrder({
+        orderRef: "HRF-TESTPAID",
+        lookupToken: "tok-paid-1234567890abcdef",
+        status: "pending_payment",
+        paymentProvider: "stripe_checkout",
+        stripeSessionId: "cs_test_123",
+        currency: "SAR",
+        subtotalHalalas: 3999,
+        shippingHalalas: 2900,
+        totalHalalas: 6899,
+        customerEmail: "buyer@example.com",
+        customerName: "Nora Al Saud",
+        customerPhone: "+966500000001",
+        shippingAddress: {
+          addressLine1: "King Fahd Rd 12",
+          city: "Riyadh",
+          postalCode: "11564",
+          country: "Saudi Arabia",
+        },
+        items: [],
+        consentTermsAt: new Date().toISOString(),
+        consentBespokeAt: new Date().toISOString(),
+        locale: "en",
+      });
+
+      const payload = JSON.stringify({
+        id: "evt_test_completed",
+        object: "event",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_test_123",
+            metadata: { order_ref: "HRF-TESTPAID" },
+          },
+        },
+      });
+      const sig = stripeClient.webhooks.generateTestHeaderString({
+        payload,
+        secret: webhookSecret,
+      });
+
+      const res = await request(built.app)
+        .post("/api/webhooks/stripe")
+        .set("stripe-signature", sig)
+        .set("Content-Type", "application/json")
+        .send(payload);
+      expect(res.status).toBe(200);
+      expect(res.body.received).toBe(true);
+
+      const orderRes = await request(built.app).get(
+        "/api/orders/HRF-TESTPAID?token=tok-paid-1234567890abcdef"
+      );
+      expect(orderRes.status).toBe(200);
+      expect(orderRes.body.status).toBe("paid");
+
+      const failPayload = JSON.stringify({
+        id: "evt_test_failed",
+        object: "event",
+        type: "payment_intent.payment_failed",
+        data: {
+          object: {
+            id: "pi_test_123",
+            metadata: { order_ref: "HRF-TESTPAID" },
+          },
+        },
+      });
+      const failSig = stripeClient.webhooks.generateTestHeaderString({
+        payload: failPayload,
+        secret: webhookSecret,
+      });
+      const failRes = await request(built.app)
+        .post("/api/webhooks/stripe")
+        .set("stripe-signature", failSig)
+        .set("Content-Type", "application/json")
+        .send(failPayload);
+      expect(failRes.status).toBe(200);
+
+      const failedOrderRes = await request(built.app).get(
+        "/api/orders/HRF-TESTPAID?token=tok-paid-1234567890abcdef"
+      );
+      expect(failedOrderRes.status).toBe(200);
+      expect(failedOrderRes.body.status).toBe("failed");
+    } finally {
+      built.db.close();
+    }
   });
 });

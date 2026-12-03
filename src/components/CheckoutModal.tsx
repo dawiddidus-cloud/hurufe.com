@@ -12,6 +12,7 @@ export const CheckoutModal: React.FC = () => {
     checkoutOpen,
     setCheckoutOpen,
     clearCart,
+    showToast,
     subtotalSar,
     shippingSar,
     totalSar,
@@ -33,6 +34,36 @@ export const CheckoutModal: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const [confirmed, setConfirmed] = useState<CheckoutResponse | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkoutStatus = params.get("checkout");
+    const orderRef = params.get("order");
+    const lookupToken = params.get("token") || "";
+
+    if (checkoutStatus === "success" && orderRef) {
+      setConfirmed({
+        mode: "stripe_checkout",
+        orderRef,
+        lookupToken,
+        status: "paid",
+        totals: {
+          subtotalHalalas: 0,
+          shippingHalalas: 0,
+          totalHalalas: 0,
+          currency: "SAR",
+        },
+      });
+      clearCart();
+      setCheckoutOpen(true);
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+    } else if (checkoutStatus === "cancelled") {
+      showToast(t.checkout.cancelledToast);
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+    }
+    // Run once on initial mount to process Stripe redirect return parameters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!checkoutOpen) return;
@@ -138,9 +169,15 @@ export const CheckoutModal: React.FC = () => {
           <div className="max-w-xl mx-auto my-12 bg-[#FFFDF9] border border-[#E0D7C9] p-8 sm:p-10 text-center space-y-6 shadow-sm">
             <CheckCircle2 className="h-12 w-12 text-[#5B1F26] mx-auto" />
             <h2 className="font-serif text-4xl font-light text-[#1E1A17]">
-              {t.checkout.confirmedTitle}
+              {confirmed.mode === "stripe_checkout"
+                ? t.checkout.paidTitle
+                : t.checkout.confirmedTitle}
             </h2>
-            <p className="text-sm leading-relaxed text-[#5F574F]">{t.checkout.confirmedBody}</p>
+            <p className="text-sm leading-relaxed text-[#5F574F]">
+              {confirmed.mode === "stripe_checkout"
+                ? t.checkout.paidBody
+                : t.checkout.confirmedBody}
+            </p>
 
             <div className="bg-[#FAF7F2] border border-[#DFD5C5] p-5 space-y-3 text-start text-sm">
               <div className="flex justify-between items-center gap-4">
@@ -149,34 +186,36 @@ export const CheckoutModal: React.FC = () => {
                   {confirmed.orderRef}
                 </span>
               </div>
-              <div className="space-y-1.5 border-t border-[#E0D7C9] pt-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#5F574F]">{t.checkout.tokenLabel}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(confirmed.lookupToken).catch(() => {});
-                      setCopiedToken(true);
-                      setTimeout(() => setCopiedToken(false), 2000);
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs text-[#5B1F26] font-medium hover:underline"
-                  >
-                    {copiedToken ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>
-                      {copiedToken
-                        ? locale === "ar"
-                          ? "تم النسخ"
-                          : "Copied"
-                        : locale === "ar"
-                          ? "نسخ الرمز"
-                          : "Copy"}
-                    </span>
-                  </button>
+              {confirmed.lookupToken && (
+                <div className="space-y-1.5 border-t border-[#E0D7C9] pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#5F574F]">{t.checkout.tokenLabel}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(confirmed.lookupToken).catch(() => {});
+                        setCopiedToken(true);
+                        setTimeout(() => setCopiedToken(false), 2000);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs text-[#5B1F26] font-medium hover:underline"
+                    >
+                      {copiedToken ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      <span>
+                        {copiedToken
+                          ? locale === "ar"
+                            ? "تم النسخ"
+                            : "Copied"
+                          : locale === "ar"
+                            ? "نسخ الرمز"
+                            : "Copy"}
+                      </span>
+                    </button>
+                  </div>
+                  <div className="font-mono text-xs text-[#423C35] break-all select-all bg-[#FFFDF9] p-2.5 border border-[#E0D7C9]">
+                    {confirmed.lookupToken}
+                  </div>
                 </div>
-                <div className="font-mono text-xs text-[#423C35] break-all select-all bg-[#FFFDF9] p-2.5 border border-[#E0D7C9]">
-                  {confirmed.lookupToken}
-                </div>
-              </div>
+              )}
             </div>
 
             <button

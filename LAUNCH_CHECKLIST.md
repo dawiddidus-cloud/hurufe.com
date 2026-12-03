@@ -15,7 +15,7 @@ Before pointing `hurufe.com` DNS to production and accepting live payments, comp
 
 3. **Stripe Payment Integration**:
    - Set `STRIPE_SECRET_KEY=sk_live_...` and `STRIPE_WEBHOOK_SECRET=whsec_...`
-   - Register webhook endpoint `https://hurufe.com/api/webhooks/stripe` in Stripe Dashboard listening to `checkout.session.completed`, `checkout.session.expired`, and `payment_intent.payment_failed`.
+   - Register webhook endpoint `https://www.hurufe.com/api/webhooks/stripe` in Stripe Dashboard listening to `checkout.session.completed`, `checkout.session.expired`, and `payment_intent.payment_failed`.
    - Confirm SKU price (`39.99 SAR` across all finishes and chain lengths) matches your accounting & shipping rate table in `server/catalog.ts`.
 
 4. **Email Notifications (Optional Enhancement)**:

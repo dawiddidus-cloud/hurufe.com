@@ -191,14 +191,30 @@ export function createApiRouter(
         });
       }
 
+      const orderMetadata: Record<string, string> = {
+        order_ref: orderRef,
+        arabic_names: priced.pricedItems.map((i) => i.arabicName).join(" | ").slice(0, 490),
+        items_summary: priced.pricedItems
+          .map((i) => `${i.quantity}x ${i.arabicName} (${i.finish}, ${i.script}, ${i.chain})`)
+          .join(" ; ")
+          .slice(0, 490),
+        customer_name: `${customer.firstName} ${customer.lastName}`.slice(0, 490),
+        customer_phone: customer.phone.slice(0, 490),
+        shipping_address: `${customer.addressLine1}, ${customer.postalCode} ${customer.city}, ${customer.country}`.slice(
+          0,
+          490
+        ),
+        locale,
+      };
+
       try {
         const session = await stripe.checkout.sessions.create({
           mode: "payment",
           customer_email: customer.email,
           client_reference_id: orderRef,
-          metadata: {
-            order_ref: orderRef,
-            arabic_names: priced.pricedItems.map((i) => i.arabicName).join(" | ").slice(0, 450),
+          metadata: orderMetadata,
+          payment_intent_data: {
+            metadata: orderMetadata,
           },
           line_items: lineItems,
           success_url: `${origin}/?order=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(

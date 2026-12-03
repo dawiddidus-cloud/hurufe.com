@@ -227,6 +227,10 @@ export const COPY = {
       confirmedTitle: "Atelier Commission Reserved",
       confirmedBody:
         "Your bespoke order has been securely registered. Keep your reference and verification token below for order tracking.",
+      paidTitle: "Payment Confirmed",
+      paidBody:
+        "Thank you. Your payment has been processed via Stripe and your bespoke commission is now queued for our Riyadh Atelier.",
+      cancelledToast: "Payment was cancelled. Your bag has been saved.",
       referenceLabel: "Order Reference",
       tokenLabel: "Private Tracking Token",
     },
@@ -453,6 +457,10 @@ export const COPY = {
       confirmedTitle: "تم تسجيل طلبك في الاستوديو",
       confirmedBody:
         "تم توثيق طلبك المخصّص بنجاح. احتفظ بالرقم المرجعي ورمز التتبع أدناه.",
+      paidTitle: "تم تأكيد الدفع بنجاح",
+      paidBody:
+        "شكراً لك. تمت معالجة دفعتك عبر Stripe بنجاح وأُحيل طلبك المخصّص إلى استوديو حُروف.",
+      cancelledToast: "تم إلغاء عملية الدفع. لا تزال القطع محفوظة في حقيبتك.",
       referenceLabel: "الرقم المرجعي للطلب",
       tokenLabel: "رمز التتبع الخاص",
     },
