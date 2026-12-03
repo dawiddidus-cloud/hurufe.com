@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import Stripe from "stripe";
 import request from "supertest";
 import { loadConfig } from "../server/config.ts";
+import { resolveIsoCountryCode } from "../server/routes/api.ts";
 import { createApp } from "../server/app.ts";
 import { StoreDatabase } from "../server/db.ts";
 
@@ -378,5 +379,16 @@ describe("HURUFÉ Storefront Security & API Suite", () => {
     } finally {
       built.db.close();
     }
+  });
+
+  it("resolves English, Arabic, Polish, and ISO country inputs for Stripe shipping", () => {
+    expect(resolveIsoCountryCode("Saudi Arabia")).toBe("SA");
+    expect(resolveIsoCountryCode("ksa")).toBe("SA");
+    expect(resolveIsoCountryCode("المملكة العربية السعودية")).toBe("SA");
+    expect(resolveIsoCountryCode("Poland")).toBe("PL");
+    expect(resolveIsoCountryCode("Polska")).toBe("PL");
+    expect(resolveIsoCountryCode("UAE")).toBe("AE");
+    expect(resolveIsoCountryCode("GB")).toBe("GB");
+    expect(resolveIsoCountryCode("Unknown Atlantis")).toBeNull();
   });
 });

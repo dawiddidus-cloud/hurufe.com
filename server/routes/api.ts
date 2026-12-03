@@ -67,6 +67,59 @@ const consentSchema = z.object({
   policyVersion: z.string().min(1).max(32),
 });
 
+const { countryNameToIso, validIsoCountries } = (() => {
+  const map = new Map<string, string>([
+    ["usa", "US"],
+    ["u.s.a.", "US"],
+    ["united states of america", "US"],
+    ["uk", "GB"],
+    ["u.k.", "GB"],
+    ["great britain", "GB"],
+    ["england", "GB"],
+    ["uae", "AE"],
+    ["u.a.e.", "AE"],
+    ["ksa", "SA"],
+  ]);
+  const valid = new Set<string>();
+  const displayLocales = ["en", "ar", "pl"].map((loc) => {
+    try {
+      return new Intl.DisplayNames([loc], { type: "region" });
+    } catch {
+      return null;
+    }
+  });
+  for (let a = 65; a <= 90; a++) {
+    for (let b = 65; b <= 90; b++) {
+      const code = String.fromCharCode(a, b);
+      let isRegion = false;
+      for (const dn of displayLocales) {
+        if (!dn) continue;
+        try {
+          const label = dn.of(code);
+          if (label && label.toUpperCase() !== code && !/^unknown region/i.test(label)) {
+            isRegion = true;
+            map.set(label.trim().toLowerCase(), code);
+          }
+        } catch {
+          // ignore non-region codes
+        }
+      }
+      if (isRegion) valid.add(code);
+    }
+  }
+  return { countryNameToIso: map, validIsoCountries: valid };
+})();
+
+export function resolveIsoCountryCode(rawCountry: string): string | null {
+  const trimmed = rawCountry.trim();
+  if (!trimmed) return null;
+  const upper = trimmed.toUpperCase();
+  if (/^[A-Z]{2}$/.test(upper) && validIsoCountries.has(upper)) {
+    return upper;
+  }
+  return countryNameToIso.get(trimmed.toLowerCase()) ?? null;
+}
+
 export function createApiRouter(
   cfg: AppConfig,
   db: StoreDatabase,
@@ -191,14 +244,15 @@ export function createApiRouter(
         });
       }
 
+      const fullName = `${customer.firstName} ${customer.lastName}`.trim();
+      const itemsSummary = priced.pricedItems
+        .map((i) => `${i.quantity}x ${i.arabicName} (${i.finish}, ${i.script}, ${i.chain})`)
+        .join(" ; ");
       const orderMetadata: Record<string, string> = {
         order_ref: orderRef,
         arabic_names: priced.pricedItems.map((i) => i.arabicName).join(" | ").slice(0, 490),
-        items_summary: priced.pricedItems
-          .map((i) => `${i.quantity}x ${i.arabicName} (${i.finish}, ${i.script}, ${i.chain})`)
-          .join(" ; ")
-          .slice(0, 490),
-        customer_name: `${customer.firstName} ${customer.lastName}`.slice(0, 490),
+        items_summary: itemsSummary.slice(0, 490),
+        customer_name: fullName.slice(0, 490),
         customer_phone: customer.phone.slice(0, 490),
         shipping_address: `${customer.addressLine1}, ${customer.postalCode} ${customer.city}, ${customer.country}`.slice(
           0,
@@ -207,14 +261,65 @@ export function createApiRouter(
         locale,
       };
 
+      const isoCountry = resolveIsoCountryCode(customer.country);
+      const shippingPayload: Stripe.Checkout.SessionCreateParams.PaymentIntentData.Shipping | undefined =
+        isoCountry
+          ? {
+              name: fullName.slice(0, 200),
+              phone: customer.phone.slice(0, 40),
+              address: {
+                line1: customer.addressLine1.slice(0, 200),
+                city: customer.city.slice(0, 100),
+                postal_code: customer.postalCode.slice(0, 24),
+                country: isoCountry,
+              },
+            }
+          : undefined;
+
       try {
+        let stripeCustomerId: string | undefined;
+        try {
+          const existingCustomers = await stripe.customers.list({
+            email: customer.email,
+            limit: 1,
+          });
+          const customerParams: Stripe.CustomerCreateParams = {
+            email: customer.email,
+            name: fullName.slice(0, 200),
+            phone: customer.phone.slice(0, 40),
+            ...(shippingPayload ? { shipping: shippingPayload } : {}),
+            metadata: { last_order_ref: orderRef },
+          };
+          if (existingCustomers.data.length > 0) {
+            const updated = await stripe.customers.update(existingCustomers.data[0].id, {
+              name: customerParams.name,
+              phone: customerParams.phone,
+              ...(shippingPayload ? { shipping: shippingPayload } : {}),
+              metadata: customerParams.metadata,
+            });
+            stripeCustomerId = updated.id;
+          } else {
+            const created = await stripe.customers.create(customerParams);
+            stripeCustomerId = created.id;
+          }
+        } catch (customerErr) {
+          console.warn(
+            "STRIPE_CUSTOMER_SYNC_WARN:",
+            customerErr instanceof Error ? customerErr.message : String(customerErr)
+          );
+        }
+
         const session = await stripe.checkout.sessions.create({
           mode: "payment",
-          customer_email: customer.email,
+          ...(stripeCustomerId
+            ? { customer: stripeCustomerId }
+            : { customer_email: customer.email }),
           client_reference_id: orderRef,
           metadata: orderMetadata,
           payment_intent_data: {
+            description: `${orderRef} — ${itemsSummary}`.slice(0, 350),
             metadata: orderMetadata,
+            ...(shippingPayload ? { shipping: shippingPayload } : {}),
           },
           line_items: lineItems,
           success_url: `${origin}/?order=${encodeURIComponent(orderRef)}&token=${encodeURIComponent(
